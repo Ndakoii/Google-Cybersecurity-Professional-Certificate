@@ -1,28 +1,85 @@
 # 🛡️ Google Cybersecurity Professional Certificate — Portfolio
 
-Tổng hợp các dự án thực hành, báo cáo phân tích sự cố và mã nguồn tự động hóa được thực hiện trong chương trình **Google Cybersecurity Professional Certificate**.
+![Google Cybersecurity](https://img.shields.io/badge/Google-Cybersecurity%20Professional%20Certificate-4285F4?style=for-the-badge&logo=google&logoColor=white)
+![NIST CSF](https://img.shields.io/badge/Framework-NIST%20CSF-0A2540?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-In%20Progress-F59E0B?style=for-the-badge)
 
-## 🛠️ Kỹ năng & Công cụ thực hành
-* **Frameworks & Tuân thủ:** NIST CSF, Incident Response Playbooks, Risk Assessment
-* **Phân tích mạng & Gói tin:** `tcpdump`, Wireshark, Phân tích giao thức (TCP/IP, DNS, ICMP, HTTP/HTTPS)
-* **Hệ điều hành & Cơ sở dữ liệu:** Linux Bash CLI, Phân quyền hệ thống tệp, Truy vấn điều tra log bằng SQL
-* **Giám sát & Tự động hóa:** SIEM Tools, Phân tích log bảo mật, Lập trình Python tự động hóa tác vụ bảo mật
+A structured technical portfolio showcasing hands-on security audits, network traffic investigations, Linux/SQL administration labs, vulnerability assessments, incident response documentation, and Python security automation developed throughout the **Google Cybersecurity Professional Certificate** (9-Course Specialization).
 
 ---
 
-## 📂 Danh mục dự án (Projects Index)
+## 🛠️ Core Competencies & Technical Stack
 
-| STT | Tên dự án | Lĩnh vực | Công cụ / Kỹ năng | Trạng thái |
-| :--- | :--- | :--- | :--- | :--- |
-| 01 | [Đánh giá rủi ro bảo mật - Botium Toys](./01-security-audits/botium-toys-audit.md) | Quản trị rủi ro | NIST CSF, Security Audit | ⏳ Đang cập nhật |
-| 02 | [Phân tích sự cố tầng mạng qua tcpdump](./02-network-analysis/dns-icmp-incident-analysis.md) | Bảo mật mạng | `tcpdump`, DNS, UDP, ICMP | ⏳ Đang cập nhật |
-| 03 | [Phân tích các cuộc tấn công mạng](./02-network-analysis/network-attacks-analysis.md) | Phát hiện xâm nhập | Packet Sniffing, DoS, Spoofing | ⏳ Đang cập nhật |
-| 04 | [Quản lý quyền truy cập trên Linux](./03-linux-sql-labs/linux-file-permissions.md) | Bảo mật hệ thống | Linux CLI (`chmod`, `chown`) | 🔜 Sắp tới (Khóa 4) |
-| 05 | [Điều tra sự cố đăng nhập bằng SQL](./03-linux-sql-labs/sql-security-investigation.md) | Phân tích dữ liệu | SQL (`SELECT`, `WHERE`, `JOIN`) | 🔜 Sắp tới (Khóa 4) |
-| 06 | [Tự động hóa cập nhật IP Allow List](./05-python-automation/update_allow_list.py) | Tự động hóa | Python File I/O, Regex/Parsing | 🔜 Sắp tới (Khóa 7) |
+![Linux](https://img.shields.io/badge/Linux-Bash%20CLI-FCC624?style=flat-square&logo=linux&logoColor=black)
+![SQL](https://img.shields.io/badge/SQL-Security%20Queries-336791?style=flat-square&logo=postgresql&logoColor=white)
+![Python](https://img.shields.io/badge/Python-Automation-3776AB?style=flat-square&logo=python&logoColor=white)
+![Wireshark](https://img.shields.io/badge/Wireshark-Packet%20Analysis-1679A7?style=flat-square&logo=wireshark&logoColor=white)
+![tcpdump](https://img.shields.io/badge/tcpdump-CLI%20Capture-1F2937?style=flat-square)
+![SIEM](https://img.shields.io/badge/SIEM-Log%20Analysis-DC2626?style=flat-square)
+
+* **Governance, Risk & Compliance (GRC):** NIST Cybersecurity Framework (CSF), Risk Assessment, Security Controls & Audit Reporting, Asset Classification
+* **Network Security & Packet Analysis:** `tcpdump`, Wireshark, TCP/IP, DNS, UDP, ICMP, HTTP/HTTPS, Intrusion & Attack Analysis (Sniffing, DoS/DDoS, IP Spoofing)
+* **Systems & Database Security:** Linux Bash CLI, File & Directory Permissions (`chmod`, `chown`), User/Group Access Control, SQL Log & Inventory Investigations (`SELECT`, `WHERE`, `JOIN`)
+* **Vulnerability Management & Incident Response:** CVE/CVSS Evaluation, Threat Modeling, SIEM Alert Triage, Incident Handler's Journal (NIST SP 800-61)
+* **Security Automation:** Python File I/O, String/List Parsing, Automated Access Control List (`allow_list.txt`) Maintenance
 
 ---
 
-## 📫 Liên hệ
-* **Tác giả:** Khôi Đình Anh Nguyễn
-* **Chứng chỉ:** Google Cybersecurity Professional Certificate (Đang theo học)
+## 📂 Projects Index
+
+| # | Project / Artifact | Course | Domain | Key Tools & Concepts | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 01 | [Security Risk & Controls Audit — Botium Toys](./01-security-audits/botium-toys-audit.md) | Course 2 | Risk & Compliance | NIST CSF, CIA Triad, Security Controls | ⏳ In Progress |
+| 02 | [DNS & ICMP Incident Analysis (`www.yummyrecipesforme.com`)](./02-network-analysis/dns-icmp-incident-analysis.md) | Course 3 (Mod 3) | Network Security | `tcpdump`, DNS, UDP, ICMP | ⏳ In Progress |
+| 03 | [Network Attacks Analysis (Sniffing, DoS/DDoS, IP Spoofing)](./02-network-analysis/network-attacks-analysis.md) | Course 3 (Mod 3) | Threat Analysis | Packet Sniffing, DoS/DDoS, Spoofing | ⏳ In Progress |
+| 04 | [Linux File Permissions & Access Control Lab](./03-linux-sql-labs/linux-file-permissions.md) | Course 4 | System Hardening | Linux CLI (`chmod`, `chown`, `ls`) | 🔜 Upcoming |
+| 05 | [SQL Security & Login Investigation Queries](./03-linux-sql-labs/sql-security-investigation.sql) | Course 4 | Security Analytics | SQL (`SELECT`, `WHERE`, `JOIN`) | 🔜 Upcoming |
+| 06 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
+| 07 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
+| 08 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
+
+---
+
+## 🎓 Certificate Curriculum Roadmap (9 Courses)
+
+1. **Course 1:** Foundations of Cybersecurity — *Security ethics, CIA triad, core frameworks, and historical threat landscape.*
+2. **Course 2:** Play It Safe: Manage Security Risks — *Risk management, NIST CSF, security audits, and SIEM concepts.* → [`01-security-audits/`](./01-security-audits/botium-toys-audit.md)
+3. **Course 3:** Connect and Protect: Networks and Network Security — *Network protocols, `tcpdump`, firewalls, VPNs, and network attack vectors.* → [`02-network-analysis/`](./02-network-analysis/dns-icmp-incident-analysis.md)
+4. **Course 4:** Tools of the Trade: Linux and SQL — *Linux OS administration, filesystem permissions, and SQL security investigations.* → [`03-linux-sql-labs/`](./03-linux-sql-labs/linux-file-permissions.md)
+5. **Course 5:** Assets, Threats, and Vulnerabilities — *Asset classification, NIST/CVE/CVSS vulnerability analysis, and threat modeling.* → [`04-vulnerability-management/`](./04-vulnerability-management/vulnerability-assessment.md)
+6. **Course 6:** Sound the Alarm: Detection and Response — *SIEM triage, Wireshark packet inspection, IDS/IPS, and incident handling.* → [`05-incident-response/`](./05-incident-response/incident-handlers-journal.md)
+7. **Course 7:** Automate Cybersecurity Tasks with Python — *Python scripting for log parsing and automated allow-list updates.* → [`06-python-automation/`](./06-python-automation/README.md)
+8. **Course 8:** Put It to Work: Prepare for Cybersecurity Jobs — *Incident escalation, stakeholder communication, and technical portfolio readiness.*
+9. **Course 9:** Accelerate Your Job Search with AI — *AI-assisted security workflows, interview preparation, and career readiness.*
+
+---
+
+## 📁 Repository Structure
+
+```text
+Google_Cybersecurity_Professional_Certificate/
+├── README.md
+├── 01-security-audits/
+│   └── botium-toys-audit.md
+├── 02-network-analysis/
+│   ├── dns-icmp-incident-analysis.md
+│   └── network-attacks-analysis.md
+├── 03-linux-sql-labs/
+│   ├── linux-file-permissions.md
+│   └── sql-security-investigation.sql
+├── 04-vulnerability-management/
+│   └── vulnerability-assessment.md
+├── 05-incident-response/
+│   └── incident-handlers-journal.md
+└── 06-python-automation/
+    ├── README.md
+    └── update_allow_list.py
+```
+
+---
+
+## 📫 Author & Contact
+
+* **Author:** Khôi Đình Anh Nguyễn ([`@Ndakoii`](https://github.com/Ndakoii))
+* **Credential Track:** Google Cybersecurity Professional Certificate (9-Course Specialization)
+* **Repository:** [Ndakoii/Google_Cybersecurity_Professional_Certificate](https://github.com/Ndakoii/Google_Cybersecurity_Professional_Certificate)
