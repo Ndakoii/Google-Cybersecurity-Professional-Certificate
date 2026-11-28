@@ -1,81 +1,74 @@
 # Network Layer Incident Analysis — `www.yummyrecipesforme.com` (`tcpdump`)
 
-**Course:** Course 3 — *Connect and Protect: Networks and Network Security* (Module 3)  
+**Course:** Course 3 — *Connect and Protect: Networks and Network Security* (Module 3, Activity 1)  
 **Focus Areas:** `tcpdump` Packet Inspection, DNS over UDP, ICMP Diagnostics  
-**Status:** `In Progress`  
+**Status:** `Completed`  
 
 ---
 
 ## 1. Executive Summary
 
-> **[Placeholder — Summarize the network incident and root cause in 3–5 sentences]**  
-> This report documents a network-layer troubleshooting and security investigation triggered by user connectivity issues when attempting to access `www.yummyrecipesforme.com`. By inspecting packet capture logs collected via `tcpdump`, the analysis traces DNS resolution traffic over UDP (Port 53) and subsequent ICMP error responses to determine why traffic failed to reach the destination host.
+This report documents a network-layer incident investigation triggered when customers and security analysts encountered `"destination port unreachable"` errors while attempting to access `www.yummyrecipesforme.com`. Analysis of the captured `tcpdump` network log revealed that at `13:24:32.192571`, client host `192.51.100.15` sent a DNS `A`-record query (Transaction ID `35084`) over **UDP port 53** to DNS server `203.0.113.2`. Rather than returning an IP address, the DNS server responded three consecutive times with **ICMP `"udp port 53 unreachable"`** error packets. Because UDP port `53` was closed or blocked on `203.0.113.2`, DNS name resolution failed before the client browser could initiate an HTTPS connection to the web server.
 
 * **Target Domain:** `www.yummyrecipesforme.com`
+* **Client IP:** `192.51.100.15`
+* **DNS Server IP:** `203.0.113.2` (UDP Port `53`)
 * **Observed Protocols:** `DNS`, `UDP`, `ICMP`
-* **Root Cause Summary:** `[e.g., Unreachable DNS server / Port Unreachable (ICMP Type 3 Code 3) / Misconfigured local resolver]`
+* **Root Cause:** DNS service on `203.0.113.2` is not listening on UDP port `53` (stopped daemon or firewall block), causing name resolution failure.
 
 ---
 
 ## 2. Scenario & Scope
 
 ### 2.1 Incident Overview
-* **Reported Symptom:** `[e.g., Client workstation receives a timeout or connection failure when navigating to www.yummyrecipesforme.com]`
-* **Affected Host / Interface:** `[e.g., Source IP / Client Hostname / Network Interface eth0]`
+* **Reported Symptom:** Customers and internal analysts experienced web access failures accompanied by `"destination port unreachable"` diagnostics when navigating to `www.yummyrecipesforme.com`.
+* **Affected Communication Path:** `192.51.100.15` (Client) ↔ `203.0.113.2` (DNS Server)
 * **Scope of Investigation:**
-  * Analyze outbound DNS query packets (`UDP` destination port `53`)
-  * Inspect return traffic (`DNS` responses vs. `ICMP` error messages)
-  * Identify packet-level failure points across the OSI Network (Layer 3) and Transport (Layer 4) layers
+  * Inspect `tcpdump` capture logs covering the failed connection attempt at `13:24:32.192571`
+  * Trace outbound DNS query behavior (`UDP/53`) and inbound diagnostic error packets (`ICMP`)
+  * Identify the root cause preventing HTTPS access to `www.yummyrecipesforme.com`
 
 ---
 
 ## 3. Methodology & Tools Used
 
-* **Packet Capture & Analysis Tool:** `tcpdump` (CLI packet analyzer)
+* **Packet Capture & Analysis Tool:** `tcpdump`
 * **Protocols Examined:**
-  * **DNS (Domain Name System):** Name-to-IP resolution requests and responses (`UDP/53`)
-  * **UDP (User Datagram Protocol):** Connectionless transport layer carrying DNS payloads
-  * **ICMP (Internet Control Message Protocol):** Network error reporting (e.g., *Destination Unreachable*, *Port Unreachable*, *Time Exceeded*)
-* **Example `tcpdump` Inspection Commands:**
-  ```bash
-  # Read captured packet trace without hostname resolution
-  tcpdump -nn -r capture.pcap
-
-  # Filter specifically for DNS (port 53) or ICMP traffic
-  tcpdump -nn -r capture.pcap "port 53 or icmp"
-  ```
+  * **DNS (Domain Name System):** Application-layer name resolution translating `www.yummyrecipesforme.com` into an IPv4 address (`A` record).
+  * **UDP (User Datagram Protocol):** Connectionless Transport-layer (Layer 4) protocol carrying DNS query payloads on destination port `53`.
+  * **ICMP (Internet Control Message Protocol):** Network-layer (Layer 3) error-reporting protocol returning **Type 3 (Destination Unreachable), Code 3 (Port Unreachable)** when a UDP datagram arrives at a host with no process listening on the destination port.
+* **Verification Utilities:** `nslookup`, `dig`, host firewall & DNS daemon status checks.
 
 ---
 
 ## 4. Findings & Analysis
 
-### 4.1 Raw Packet Capture Excerpt
-> **[Placeholder — Paste the sanitized `tcpdump` log lines from the Coursera lab]**
+### 4.1 `tcpdump` Log Evidence & Packet Sequence
 
 ```text
-[HH:MM:SS.xxxxxx] IP [source_ip].[port] > [dest_ip].53: [DNS query details]
-[HH:MM:SS.xxxxxx] IP [dest_ip] > [source_ip]: ICMP [error type/code details]
+13:24:32.192571 IP 192.51.100.15.<ephemeral_port> > 203.0.113.2.53: 35084+ A? www.yummyrecipesforme.com.
+13:24:32.xxxxxx IP 203.0.113.2 > 192.51.100.15: ICMP 203.0.113.2 udp port 53 unreachable  (x3 occurrences)
 ```
 
 ### 4.2 Packet-by-Packet Breakdown
 
-| Packet # | Timestamp | Source IP : Port | Destination IP : Port | Protocol | Key Details / Flags | Interpretation |
+| Sequence | Timestamp | Source IP | Destination IP : Port | Protocol | Key Details | Technical Interpretation |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `[00:00:00.000]` | `[Client IP:Port]` | `[DNS IP:53]` | `UDP / DNS` | `A? www.yummyrecipesforme.com.` | `[Client initiates DNS lookup]` |
-| 2 | `[00:00:00.xxx]` | `[Server/Router IP]` | `[Client IP]` | `ICMP` | `[e.g., destination unreachable / port unreachable]` | `[Indicates why DNS request failed]` |
-| 3 | `[00:00:00.xxx]` | `[...]` | `[...]` | `[...]` | `[...]` | `[...]` |
+| Outbound Query | `13:24:32.192571` | `192.51.100.15` | `203.0.113.2:53` | `UDP / DNS` | Query ID `35084`, `A? www.yummyrecipesforme.com.` | Client initiates an `A`-record DNS lookup to resolve the domain name prior to establishing an HTTPS session. |
+| Error Responses (×3) | Immediately following query | `203.0.113.2` | `192.51.100.15` | `ICMP` | `udp port 53 unreachable` (ICMP Type 3, Code 3) | DNS server host is reachable at Layer 3, but explicitly rejects the UDP datagram because no active DNS listener is bound to port `53` (or a firewall rejects it with ICMP). Repeated retries fail identically (3 total ICMP errors). |
 
 ### 4.3 Root Cause Analysis
-* **DNS & Transport Behavior:** `[Explain what happened with the UDP/53 query — did the DNS server respond, drop, or reject?]`
-* **ICMP Diagnostic Signal:** `[Explain the exact ICMP Type and Code observed, e.g., Type 3 Code 3 (Port Unreachable) or Type 3 Code 1 (Host Unreachable), and what it indicates operationally]`
-* **Security vs. Operational Determination:** `[State whether findings point to a configuration/service outage or malicious interference such as DNS spoofing/blocking]`
+1. **Network Reachability Is Intact:** Receiving an ICMP response directly from `203.0.113.2` confirms that IP routing between `192.51.100.15` and `203.0.113.2` is functioning.
+2. **UDP Port 53 Unreachable:** The DNS service on `203.0.113.2` is not accepting packets on UDP port `53`—either because the DNS daemon crashed/stopped, is misconfigured on the wrong interface, or a firewall rule is actively rejecting UDP/53 traffic with ICMP Port Unreachable.
+3. **Impact on HTTPS Connectivity:** Because the client cannot obtain an IP address for `www.yummyrecipesforme.com`, the browser never initiates a TCP 3-way handshake or TLS/HTTPS session to the web server.
 
 ---
 
 ## 5. Remediation & Recommendations
 
-| Priority | Action Item | Rationale |
+| Priority | Action Item | Verification / Expected Outcome |
 | :--- | :--- | :--- |
-| **P1 — Immediate** | `[e.g., Verify DNS service availability on target resolver / restore UDP port 53 listener]` | Restores domain name resolution for `www.yummyrecipesforme.com` |
-| **P2 — Short-Term** | `[e.g., Configure redundant secondary DNS servers and verify firewall ACLs for UDP/TCP 53]` | Prevents single-point-of-failure outages |
-| **P3 — Long-Term** | `[e.g., Enable DNSSEC and log DNS/ICMP anomalies in SIEM]` | Protects resolution integrity and speeds up future MTTD |
+| **P1 — Immediate** | **Check and restart the DNS service** on `203.0.113.2` (e.g., `systemctl status named` / `bind9`) and verify it is bound to `UDP 53` (`ss -ulnp \| grep :53`). | Ensures the DNS resolver actively listens for incoming queries on port `53`. |
+| **P1 — Immediate** | **Inspect and update firewall rules** protecting `203.0.113.2` to allow inbound `UDP/53` (and `TCP/53`) DNS traffic from authorized client subnets (`192.51.100.15`). | Eliminates firewall-induced `ICMP udp port 53 unreachable` errors. |
+| **P1 — Immediate** | **Verify DNS resolution from the client side** using `nslookup www.yummyrecipesforme.com 203.0.113.2` or `dig @203.0.113.2 www.yummyrecipesforme.com A`. | Confirms valid `A`-record resolution and restored HTTPS website access. |
+| **P2 — Long-Term** | **Configure redundant secondary DNS servers** and add SIEM alerting for `ICMP Type 3 Code 3` spikes targeting critical infrastructure ports. | Prevents single-point-of-failure DNS outages and accelerates detection. |

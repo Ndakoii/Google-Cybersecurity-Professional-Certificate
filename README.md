@@ -29,9 +29,9 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 
 | # | Project / Artifact | Course | Domain | Key Tools & Concepts | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 01 | [Security Risk & Controls Audit — Botium Toys](./01-security-audits/botium-toys-audit.md) | Course 2 | Risk & Compliance | NIST CSF, CIA Triad, Security Controls | ⏳ In Progress |
-| 02 | [DNS & ICMP Incident Analysis (`www.yummyrecipesforme.com`)](./02-network-analysis/dns-icmp-incident-analysis.md) | Course 3 (Mod 3) | Network Security | `tcpdump`, DNS, UDP, ICMP | ⏳ In Progress |
-| 03 | [Network Attacks Analysis (Sniffing, DoS/DDoS, IP Spoofing)](./02-network-analysis/network-attacks-analysis.md) | Course 3 (Mod 3) | Threat Analysis | Packet Sniffing, DoS/DDoS, Spoofing | ⏳ In Progress |
+| 01 | [Security Risk & Controls Audit — Botium Toys](./01-security-audits/botium-toys-audit.md) | Course 2 | Risk & Compliance | NIST CSF, PCI DSS, GDPR, Security Controls | ✅ Completed |
+| 02 | [DNS & ICMP Incident Analysis (`www.yummyrecipesforme.com`)](./02-network-analysis/dns-icmp-incident-analysis.md) | Course 3 (Mod 3) | Network Security | `tcpdump`, DNS, UDP, ICMP | ✅ Completed |
+| 03 | [Network Attack Analysis — Travel Agency SYN Flood (DoS)](./02-network-analysis/network-attacks-analysis.md) | Course 3 (Mod 3) | Threat Analysis | Wireshark, TCP SYN Flood, DoS, IP Spoofing | ✅ Completed |
 | 04 | [Linux File Permissions & Access Control Lab](./03-linux-sql-labs/linux-file-permissions.md) | Course 4 | System Hardening | Linux CLI (`chmod`, `chown`, `ls`) | 🔜 Upcoming |
 | 05 | [SQL Security & Login Investigation Queries](./03-linux-sql-labs/sql-security-investigation.sql) | Course 4 | Security Analytics | SQL (`SELECT`, `WHERE`, `JOIN`) | 🔜 Upcoming |
 | 06 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
