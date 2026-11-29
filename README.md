@@ -1,6 +1,6 @@
 # 🛡️ Google Cybersecurity Professional Certificate — Portfolio
 
-![Google Cybersecurity](https://img.shields.io/badge/Google-Cybersecurity%20Professional%20Certificate-4285F4?style=for-the-badge&logo=google&logoColor=white)
+[![Google Cybersecurity](https://img.shields.io/badge/Google-Cybersecurity%20Professional%20Certificate-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://www.coursera.org/professional-certificates/google-cybersecurity)
 ![NIST CSF](https://img.shields.io/badge/Framework-NIST%20CSF-0A2540?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-In%20Progress-F59E0B?style=for-the-badge)
 
