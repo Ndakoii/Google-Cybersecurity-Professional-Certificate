@@ -27,18 +27,19 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 
 ## 📂 Projects Index
 
-> **Bilingual Reports:** Completed reports (`01`–`03`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
+> **Bilingual Reports:** Completed reports (`01`–`04`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
 
 | # | Project / Artifact | Course | Domain | Key Tools & Concepts | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 01 | [Security Risk & Controls Audit — Botium Toys](./01-security-audits/botium-toys-audit.md) *(EN/VI)* | Course 2 | Risk & Compliance | NIST CSF, PCI DSS, GDPR, Security Controls | ✅ Completed |
 | 02 | [DNS & ICMP Incident Analysis (`www.yummyrecipesforme.com`)](./02-network-analysis/dns-icmp-incident-analysis.md) *(EN/VI)* | Course 3 (Mod 3) | Network Security | `tcpdump`, DNS, UDP, ICMP | ✅ Completed |
 | 03 | [Network Attack Analysis — Travel Agency SYN Flood (DoS)](./02-network-analysis/network-attacks-analysis.md) *(EN/VI)* | Course 3 (Mod 3) | Threat Analysis | Wireshark, TCP SYN Flood, DoS, IP Spoofing | ✅ Completed |
-| 04 | [Linux File Permissions & Access Control Lab](./03-linux-sql-labs/linux-file-permissions.md) | Course 4 | System Hardening | Linux CLI (`chmod`, `chown`, `ls`) | 🔜 Upcoming |
-| 05 | [SQL Security & Login Investigation Queries](./03-linux-sql-labs/sql-security-investigation.sql) | Course 4 | Security Analytics | SQL (`SELECT`, `WHERE`, `JOIN`) | 🔜 Upcoming |
-| 06 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
-| 07 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
-| 08 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
+| 04 | [NIST CSF Incident Report — ICMP Flood DoS (Multimedia Agency)](./02-network-analysis/nist-csf-icmp-dos-incident-report.md) *(EN/VI)* | Course 3 (Mod 4) | Network Security & IR | NIST CSF, ICMP Flood DoS, Firewall, IDS/IPS, SIEM | ✅ Completed |
+| 05 | [Linux File Permissions & Access Control Lab](./03-linux-sql-labs/linux-file-permissions.md) | Course 4 | System Hardening | Linux CLI (`chmod`, `chown`, `ls`) | 🔜 Upcoming |
+| 06 | [SQL Security & Login Investigation Queries](./03-linux-sql-labs/sql-security-investigation.sql) | Course 4 | Security Analytics | SQL (`SELECT`, `WHERE`, `JOIN`) | 🔜 Upcoming |
+| 07 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
+| 08 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
+| 09 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
 
 ---
 
@@ -65,7 +66,8 @@ Google_Cybersecurity_Professional_Certificate/
 │   └── botium-toys-audit.md
 ├── 02-network-analysis/
 │   ├── dns-icmp-incident-analysis.md
-│   └── network-attacks-analysis.md
+│   ├── network-attacks-analysis.md
+│   └── nist-csf-icmp-dos-incident-report.md
 ├── 03-linux-sql-labs/
 │   ├── linux-file-permissions.md
 │   └── sql-security-investigation.sql
