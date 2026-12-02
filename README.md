@@ -27,7 +27,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 
 ## 📂 Projects Index
 
-> **Bilingual Reports:** Completed reports (`01`–`05`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
+> **Bilingual Reports:** Completed reports (`01`–`06`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
 
 | # | Project / Artifact | Course | Domain | Key Tools & Concepts | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -36,7 +36,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 | 03 | [Network Attack Analysis — Travel Agency SYN Flood (DoS)](./02-network-analysis/network-attacks-analysis.md) *(EN/VI)* | Course 3 (Mod 3) | Threat Analysis | Wireshark, TCP SYN Flood, DoS, IP Spoofing | ✅ Completed |
 | 04 | [NIST CSF Incident Report — ICMP Flood DoS (Multimedia Agency)](./02-network-analysis/nist-csf-icmp-dos-incident-report.md) *(EN/VI)* | Course 3 (Mod 4) | Network Security & IR | NIST CSF, ICMP Flood DoS, Firewall, IDS/IPS, SIEM | ✅ Completed |
 | 05 | [Linux File Permissions Audit & Least Privilege Lab](./03-linux-sql-labs/linux-file-permissions.md) *(EN/VI)* | Course 4 | System Hardening | Linux CLI (`chmod`, `ls -la`, Least Privilege) | ✅ Completed |
-| 06 | [SQL Security & Login Investigation Queries](./03-linux-sql-labs/sql-security-investigation.sql) | Course 4 | Security Analytics | SQL (`SELECT`, `WHERE`, `JOIN`) | 🔜 Upcoming |
+| 06 | [Apply Filters to SQL Queries — Security Investigation](./03-linux-sql-labs/sql-security-investigation.md) *(EN/VI)* · [SQL Script](./03-linux-sql-labs/sql-security-investigation.sql) | Course 4 | Security Analytics | SQL (`SELECT`, `WHERE`, `AND`, `OR`, `NOT`, `LIKE`) | ✅ Completed |
 | 07 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
 | 08 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
 | 09 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
@@ -70,6 +70,7 @@ Google_Cybersecurity_Professional_Certificate/
 │   └── nist-csf-icmp-dos-incident-report.md
 ├── 03-linux-sql-labs/
 │   ├── linux-file-permissions.md
+│   ├── sql-security-investigation.md
 │   └── sql-security-investigation.sql
 ├── 04-vulnerability-management/
 │   └── vulnerability-assessment.md

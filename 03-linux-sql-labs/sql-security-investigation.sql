@@ -1,127 +1,66 @@
 -- ============================================================================
--- SQL Security & Login Investigation Queries
+-- Portfolio Activity: Apply Filters to SQL Queries
 -- ============================================================================
 -- Course:      Course 4 — Tools of the Trade: Linux and SQL
--- Focus Areas: Log Filtering, Anomaly Detection, Asset & Patch Inventory Audits
--- Status:      Upcoming (Template Ready for Lab Data)
--- ============================================================================
---
--- 1. EXECUTIVE SUMMARY
---    This SQL investigation script provides standardized queries to detect
---    suspicious authentication activity (failed logins, after-hours access,
---    foreign/unauthorized IP addresses) and audit corporate machine inventories
---    and patch compliance across organizational departments.
---
--- 2. SCENARIO & SCOPE
---    - Tables (adjust names to match lab schema):
---        * log_in_attempts (event_id, username, login_date, login_time,
---                           country, ip_address, success)
---        * employees       (employee_id, device_id, username, department, office)
---        * machines        (device_id, operating_system, OS_patch_date,
---                           employee_id)
---
--- 3. METHODOLOGY & TOOLS USED
---    - Standard SQL (SQLite / PostgreSQL / BigQuery compatible)
---    - Clauses & Operators: SELECT, FROM, WHERE, AND, OR, NOT, LIKE,
---                           BETWEEN, INNER JOIN, LEFT JOIN, ORDER BY
+-- Focus Areas: SQL Log Filtering (WHERE, AND, OR, NOT, LIKE),
+--              Authentication Anomaly Detection & Endpoint Update Scoping
+-- Status:      Completed (Paired with sql-security-investigation.md)
 -- ============================================================================
 
 
 -- ----------------------------------------------------------------------------
--- QUERY 1: Retrieve Failed Login Attempts After Business Hours
--- Purpose: Identify potential brute-force or unauthorized off-hours access.
+-- 1. Retrieve After Hours Failed Login Attempts
+--    Combine time filter (> '18:00') and failed status (FALSE) with AND.
 -- ----------------------------------------------------------------------------
-SELECT
-    event_id,
-    username,
-    login_date,
-    login_time,
-    country,
-    ip_address,
-    success
+SELECT *
 FROM log_in_attempts
-WHERE success = 0
-  AND login_time > '18:00:00'
-ORDER BY login_date DESC, login_time DESC;
+WHERE login_time > '18:00'
+  AND success = FALSE;
 
 
 -- ----------------------------------------------------------------------------
--- QUERY 2: Investigate Logins on Specific Incident Dates
--- Purpose: Isolate all login events surrounding a suspected breach window.
+-- 2. Retrieve Login Attempts on Specific Dates
+--    Use OR to isolate authentication events on two suspected incident dates.
 -- ----------------------------------------------------------------------------
-SELECT
-    event_id,
-    username,
-    login_date,
-    login_time,
-    country,
-    ip_address,
-    success
+SELECT *
 FROM log_in_attempts
-WHERE login_date BETWEEN '2022-05-08' AND '2022-05-09'
-ORDER BY login_date ASC, login_time ASC;
+WHERE login_date = '2022-05-09'
+   OR login_date = '2022-05-08';
 
 
 -- ----------------------------------------------------------------------------
--- QUERY 3: Detect Logins Outside Authorized Geographic Regions
--- Purpose: Filter out expected domestic traffic (e.g., MEX / USA) using LIKE/NOT.
+-- 3. Retrieve Login Attempts Outside of Mexico
+--    Combine NOT, LIKE, and '%' wildcard to exclude both 'MEX' and 'MEXICO'.
 -- ----------------------------------------------------------------------------
-SELECT
-    event_id,
-    username,
-    login_date,
-    login_time,
-    country,
-    ip_address,
-    success
+SELECT *
 FROM log_in_attempts
-WHERE NOT (country LIKE 'MEX%' OR country LIKE 'USA%')
-ORDER BY login_date DESC;
+WHERE NOT country LIKE 'MEX%';
 
 
 -- ----------------------------------------------------------------------------
--- QUERY 4: Audit Departmental Machines Requiring Security Updates (JOIN)
--- Purpose: Correlate employees and devices to identify unpatched systems.
+-- 4. Retrieve Employees in Marketing (East Building)
+--    Filter department and East office cluster simultaneously with AND + LIKE.
 -- ----------------------------------------------------------------------------
-SELECT
-    e.employee_id,
-    e.username,
-    e.department,
-    e.office,
-    m.device_id,
-    m.operating_system,
-    m.OS_patch_date
-FROM employees AS e
-INNER JOIN machines AS m
-    ON e.device_id = m.device_id
-WHERE m.operating_system LIKE 'OS 1%'
-   OR m.OS_patch_date < '2022-01-01'
-ORDER BY e.department ASC, m.OS_patch_date ASC;
+SELECT *
+FROM employees
+WHERE department = 'Marketing'
+  AND office LIKE 'East%';
 
 
 -- ----------------------------------------------------------------------------
--- QUERY 5: Identify Employees Without Assigned Managed Devices (LEFT JOIN)
--- Purpose: Detect asset inventory discrepancies or shadow IT endpoints.
+-- 5. Retrieve Employees in Finance or Sales
+--    Use OR on the department column to scope two departments for patching.
 -- ----------------------------------------------------------------------------
-SELECT
-    e.employee_id,
-    e.username,
-    e.department,
-    m.device_id
-FROM employees AS e
-LEFT JOIN machines AS m
-    ON e.device_id = m.device_id
-WHERE m.device_id IS NULL;
+SELECT *
+FROM employees
+WHERE department = 'Finance'
+   OR department = 'Sales';
 
 
--- ============================================================================
--- 4. FINDINGS & ANALYSIS (Placeholder)
---    - Total suspicious failed logins identified: [Insert Count]
---    - Key anomalous IP(s) / Country(ies):         [Insert IPs / Countries]
---    - Unpatched devices requiring remediation:    [Insert Device IDs]
---
--- 5. REMEDIATION & RECOMMENDATIONS
---    - Enforce account lockout thresholds and MFA on external authentication.
---    - Apply conditional access / geo-blocking policies for unexpected regions.
---    - Prioritize patching on outdated OS endpoints identified in Query 4.
--- ============================================================================
+-- ----------------------------------------------------------------------------
+-- 6. Retrieve All Employees Not in IT
+--    Use NOT to exclude Information Technology (already updated).
+-- ----------------------------------------------------------------------------
+SELECT *
+FROM employees
+WHERE NOT department = 'Information Technology';
