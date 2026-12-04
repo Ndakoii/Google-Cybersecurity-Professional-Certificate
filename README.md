@@ -27,7 +27,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 
 ## 📂 Projects Index
 
-> **Bilingual Reports:** Completed reports (`01`–`07`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
+> **Bilingual Reports:** Completed reports (`01`–`08`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
 
 | # | Project / Artifact | Course | Domain | Key Tools & Concepts | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -38,7 +38,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 | 05 | [Linux File Permissions Audit & Least Privilege Lab](./03-linux-sql-labs/linux-file-permissions.md) *(EN/VI)* | Course 4 | System Hardening | Linux CLI (`chmod`, `ls -la`, Least Privilege) | ✅ Completed |
 | 06 | [Apply Filters to SQL Queries — Security Investigation](./03-linux-sql-labs/sql-security-investigation.md) *(EN/VI)* · [SQL Script](./03-linux-sql-labs/sql-security-investigation.sql) | Course 4 | Security Analytics | SQL (`SELECT`, `WHERE`, `AND`, `OR`, `NOT`, `LIKE`) | ✅ Completed |
 | 07 | [SQL Joins — Asset Reconciliation & Incident Investigation](./03-linux-sql-labs/sql-joins-investigation.md) *(EN/VI)* · [SQL Script](./03-linux-sql-labs/sql-joins-investigation.sql) | Course 4 | Security Analytics | MariaDB, SQL (`INNER`, `LEFT`, `RIGHT JOIN`) | ✅ Completed |
-| 08 | [Decrypting Files with Caesar Cipher and OpenSSL (AES-256)](./04-assets-threats-vulnerabilities/lab-01-decrypt-encrypted-message.md) | Course 5 | Cryptography & Data Protection | Linux CLI, `tr`, Caesar Cipher, OpenSSL (`aes-256-cbc`, PBKDF2) | ✅ Completed |
+| 08 | [Decrypting Files with Caesar Cipher and OpenSSL (AES-256)](./04-vulnerability-management/lab-01-decrypt-encrypted-message.md) *(EN/VI)* | Course 5 | Cryptography & Data Protection | Linux CLI, `tr`, Caesar Cipher, OpenSSL (`aes-256-cbc`, PBKDF2) | ✅ Completed |
 | 09 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
 | 10 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
 | 11 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
@@ -51,7 +51,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 2. **Course 2:** Play It Safe: Manage Security Risks — *Risk management, NIST CSF, security audits, and SIEM concepts.* → [`01-security-audits/`](./01-security-audits/botium-toys-audit.md)
 3. **Course 3:** Connect and Protect: Networks and Network Security — *Network protocols, `tcpdump`, firewalls, VPNs, and network attack vectors.* → [`02-network-analysis/`](./02-network-analysis/dns-icmp-incident-analysis.md)
 4. **Course 4:** Tools of the Trade: Linux and SQL — *Linux OS administration, filesystem permissions, and SQL security investigations.* → [`03-linux-sql-labs/`](./03-linux-sql-labs/linux-file-permissions.md)
-5. **Course 5:** Assets, Threats, and Vulnerabilities — *Asset classification, cryptography, NIST/CVE/CVSS vulnerability analysis, and threat modeling.* → [`04-assets-threats-vulnerabilities/`](./04-assets-threats-vulnerabilities/lab-01-decrypt-encrypted-message.md) · [`04-vulnerability-management/`](./04-vulnerability-management/vulnerability-assessment.md)
+5. **Course 5:** Assets, Threats, and Vulnerabilities — *Asset classification, cryptography, NIST/CVE/CVSS vulnerability analysis, and threat modeling.* → [`04-vulnerability-management/`](./04-vulnerability-management/lab-01-decrypt-encrypted-message.md)
 6. **Course 6:** Sound the Alarm: Detection and Response — *SIEM triage, Wireshark packet inspection, IDS/IPS, and incident handling.* → [`05-incident-response/`](./05-incident-response/incident-handlers-journal.md)
 7. **Course 7:** Automate Cybersecurity Tasks with Python — *Python scripting for log parsing and automated allow-list updates.* → [`06-python-automation/`](./06-python-automation/README.md)
 8. **Course 8:** Put It to Work: Prepare for Cybersecurity Jobs — *Incident escalation, stakeholder communication, and technical portfolio readiness.*
@@ -76,9 +76,8 @@ Google_Cybersecurity_Professional_Certificate/
 │   ├── sql-joins-investigation.sql
 │   ├── sql-security-investigation.md
 │   └── sql-security-investigation.sql
-├── 04-assets-threats-vulnerabilities/
-│   └── lab-01-decrypt-encrypted-message.md
 ├── 04-vulnerability-management/
+│   ├── lab-01-decrypt-encrypted-message.md
 │   └── vulnerability-assessment.md
 ├── 05-incident-response/
 │   └── incident-handlers-journal.md
