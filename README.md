@@ -27,7 +27,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 
 ## 📂 Projects Index
 
-> **Bilingual Reports:** Completed reports (`01`–`08`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
+> **Bilingual Reports:** Completed reports (`01`–`09`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
 
 | # | Project / Artifact | Course | Domain | Key Tools & Concepts | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -39,9 +39,10 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 | 06 | [Apply Filters to SQL Queries — Security Investigation](./03-linux-sql-labs/sql-security-investigation.md) *(EN/VI)* · [SQL Script](./03-linux-sql-labs/sql-security-investigation.sql) | Course 4 | Security Analytics | SQL (`SELECT`, `WHERE`, `AND`, `OR`, `NOT`, `LIKE`) | ✅ Completed |
 | 07 | [SQL Joins — Asset Reconciliation & Incident Investigation](./03-linux-sql-labs/sql-joins-investigation.md) *(EN/VI)* · [SQL Script](./03-linux-sql-labs/sql-joins-investigation.sql) | Course 4 | Security Analytics | MariaDB, SQL (`INNER`, `LEFT`, `RIGHT JOIN`) | ✅ Completed |
 | 08 | [Decrypting Files with Caesar Cipher and OpenSSL (AES-256)](./04-vulnerability-management/lab-01-decrypt-encrypted-message.md) *(EN/VI)* | Course 5 | Cryptography & Data Protection | Linux CLI, `tr`, Caesar Cipher, OpenSSL (`aes-256-cbc`, PBKDF2) | ✅ Completed |
-| 09 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
-| 10 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
-| 11 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
+| 09 | [Creating and Comparing SHA-256 Hash Values](./04-vulnerability-management/lab-02-create-hash-values.md) *(EN/VI)* | Course 5 | File Integrity & Hashing | Linux CLI, `sha256sum`, `cmp`, Avalanche Effect | ✅ Completed |
+| 10 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
+| 11 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
+| 12 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
 
 ---
 
@@ -78,6 +79,7 @@ Google_Cybersecurity_Professional_Certificate/
 │   └── sql-security-investigation.sql
 ├── 04-vulnerability-management/
 │   ├── lab-01-decrypt-encrypted-message.md
+│   ├── lab-02-create-hash-values.md
 │   └── vulnerability-assessment.md
 ├── 05-incident-response/
 │   └── incident-handlers-journal.md
