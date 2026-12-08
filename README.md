@@ -27,7 +27,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 
 ## 📂 Projects Index
 
-> **Bilingual Reports:** Completed reports (`01`–`10`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
+> **Bilingual Reports:** Completed reports (`01`–`11`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
 
 | # | Project / Artifact | Course | Domain | Key Tools & Concepts | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -41,9 +41,10 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 | 08 | [Decrypting Files with Caesar Cipher and OpenSSL (AES-256)](./04-vulnerability-management/lab-01-decrypt-encrypted-message.md) *(EN/VI)* | Course 5 | Cryptography & Data Protection | Linux CLI, `tr`, Caesar Cipher, OpenSSL (`aes-256-cbc`, PBKDF2) | ✅ Completed |
 | 09 | [Creating and Comparing SHA-256 Hash Values](./04-vulnerability-management/lab-02-create-hash-values.md) *(EN/VI)* | Course 5 | File Integrity & Hashing | Linux CLI, `sha256sum`, `cmp`, Avalanche Effect | ✅ Completed |
 | 10 | [Vulnerability Assessment Report — Exposed E-Commerce DB](./04-vulnerability-management/lab-03-vulnerability-assessment-report.md) *(EN/VI)* | Course 5 | Risk & Vulnerability Assessment | NIST SP 800-30 Rev. 1, CIA Triad, AAA, RBAC, VPN/MFA | ✅ Completed |
-| 11 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
-| 12 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
-| 13 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
+| 11 | [Threat Modeling Report — PASTA Framework (Sneaker App)](./04-vulnerability-management/lab-04-pasta-threat-model.md) *(EN/VI)* | Course 5 | Threat Modeling | PASTA (7 Stages), DFD, Attack Trees, OWASP Top 10, PKI/MFA | ✅ Completed |
+| 12 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
+| 13 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
+| 14 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
 
 ---
 
@@ -82,6 +83,7 @@ Google_Cybersecurity_Professional_Certificate/
 │   ├── lab-01-decrypt-encrypted-message.md
 │   ├── lab-02-create-hash-values.md
 │   ├── lab-03-vulnerability-assessment-report.md
+│   ├── lab-04-pasta-threat-model.md
 │   └── vulnerability-assessment.md
 ├── 05-incident-response/
 │   └── incident-handlers-journal.md
