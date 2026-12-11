@@ -27,7 +27,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 
 ## 📂 Projects Index
 
-> **Bilingual Reports:** Completed reports (`01`–`12`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
+> **Bilingual Reports:** Completed reports (`01`–`13`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
 
 | # | Project / Artifact | Course | Domain | Key Tools & Concepts | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -43,9 +43,10 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 | 10 | [Vulnerability Assessment Report — Exposed E-Commerce DB](./04-vulnerability-management/lab-03-vulnerability-assessment-report.md) *(EN/VI)* | Course 5 | Risk & Vulnerability Assessment | NIST SP 800-30 Rev. 1, CIA Triad, AAA, RBAC, VPN/MFA | ✅ Completed |
 | 11 | [Threat Modeling Report — PASTA Framework (Sneaker App)](./04-vulnerability-management/lab-04-pasta-threat-model.md) *(EN/VI)* | Course 5 | Threat Modeling | PASTA (7 Stages), DFD, Attack Trees, OWASP Top 10, PKI/MFA | ✅ Completed |
 | 12 | [Incident Handler's Journal — Healthcare Clinic Ransomware](./05-incident-detection-and-response/incident-handlers-journal.md) *(EN/VI)* | Course 6 | Incident Detection & Response | 5 W's Triage, Ransomware, Phishing, EDR/Backups | ✅ Completed |
-| 13 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
-| 14 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
-| 15 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
+| 13 | [Packet Capture Analysis with Wireshark (`sample.pcap`)](./05-incident-detection-and-response/wireshark-packet-analysis-lab.md) *(EN/VI)* | Course 6 (Mod 2) | Network Traffic Analysis | Wireshark, Display Filters, Ethernet/IPv4/TCP/DNS/HTTP | ✅ Completed |
+| 14 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
+| 15 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
+| 16 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
 
 ---
 
@@ -87,7 +88,8 @@ Google_Cybersecurity_Professional_Certificate/
 │   ├── lab-04-pasta-threat-model.md
 │   └── vulnerability-assessment.md
 ├── 05-incident-detection-and-response/
-│   └── incident-handlers-journal.md
+│   ├── incident-handlers-journal.md
+│   └── wireshark-packet-analysis-lab.md
 ├── 05-incident-response/
 │   └── incident-handlers-journal.md
 └── 06-python-automation/
