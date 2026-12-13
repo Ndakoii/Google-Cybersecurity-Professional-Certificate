@@ -49,9 +49,10 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 | 16 | [Suspicious File Hash Investigation with VirusTotal & Pyramid of Pain](./05-incident-detection-and-response/ioc-virustotal-investigation-lab.md) *(EN/VI)* | Course 6 (Mod 3) | Incident Detection & Verification | VirusTotal, SHA256, Pyramid of Pain, MITRE ATT&CK | ✅ Completed |
 | 17 | [Phishing Incident Response Using a SOC Playbook](./05-incident-detection-and-response/phishing-playbook-response-lab.md) *(EN/VI)* | Course 6 (Mod 3) | Incident Response & SOPs | Phishing Playbook v1.0, 5 W's, VirusTotal, Tier-2 Escalation | ✅ Completed |
 | 18 | [Post-Incident Final Report Review: E-Commerce Data Theft](./05-incident-detection-and-response/post-incident-final-report-review.md) *(EN/VI)* | Course 6 (Mod 3) | Post-Incident Actions | NIST IR Lifecycle, RCA, Forced Browsing, Access Control, Vulnerability Scans | ✅ Completed |
-| 19 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
-| 20 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
-| 21 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
+| 19 | [Examining Alerts, Logs, and Custom Rules with Suricata IDS](./05-incident-detection-and-response/suricata-alerts-and-rules-lab.md) *(EN/VI)* | Course 6 (Mod 4) | Intrusion Detection & SIEM | Suricata, IDS/IPS, Custom Rules, `eve.json`, `jq` | ✅ Completed |
+| 20 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
+| 21 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
+| 22 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
 
 ---
 
@@ -98,6 +99,7 @@ Google_Cybersecurity_Professional_Certificate/
 │   ├── network-protocol-analyzers-comparison.md
 │   ├── post-incident-final-report-review.md
 │   ├── phishing-playbook-response-lab.md
+│   ├── suricata-alerts-and-rules-lab.md
 │   ├── tcpdump-packet-capture-lab.md
 │   └── wireshark-packet-analysis-lab.md
 ├── 05-incident-response/
