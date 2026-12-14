@@ -7,7 +7,7 @@
 
 ---
 
-## Entry 1: Healthcare Clinic Ransomware Attack
+## Entry 1
 - **Date:** December 8, 2026
 - **Entry:** 1
 - **Description:** Initial incident documentation of a ransomware attack against a small U.S. healthcare clinic triggered by a targeted phishing email.
@@ -25,7 +25,7 @@ Important follow-up questions include whether the clinic maintained offline, imm
 
 ---
 
-## Entry 2: Phishing & Malicious Attachment (`bfsvc.exe` / Flagpro Trojan)
+## Entry 2
 - **Date:** December 12, 2026
 - **Entry:** 2
 - **Description:** Triage, threat-intelligence verification, and formal SOC Phishing Playbook (Steps 1–3.2) escalation of an IDS alert triggered after an employee opened a password-protected phishing attachment, dropping unauthorized executables (`bfsvc.exe`) on a corporate workstation.
@@ -43,7 +43,23 @@ VirusTotal analysis confirmed >50 vendor detections and a negative community sco
 
 ---
 
-### Entry #4
+## Entry 3: Network Packet Capture & Protocol Analysis
+- **Date:** December 10, 2026
+- **Entry:** 3
+- **Description:** Captured and inspected live network traffic (`capture.pcap`) using `tcpdump` and Wireshark to analyze TCP three-way handshakes, DNS resolution queries, and unencrypted HTTP/ICMP packet headers during the **Detection and Analysis** phase of the NIST Incident Response Lifecycle.
+- **The 5 W's:**
+  - **Who:** SOC Security Analyst inspecting local network interface traffic (`eth0`) for anomalous connections or cleartext protocol exposure.
+  - **What:** Captured live packets via `tcpdump`, filtered DNS, HTTP, ICMP, and TCP streams in Wireshark, and reconstructed an HTTP session to inspect application-layer payload headers.
+  - **When:** Executed during active network traffic monitoring and packet inspection lab testing on December 10, 2026.
+  - **Where:** On a Linux analysis workstation monitoring traffic between internal client hosts and external web/DNS servers.
+  - **Why:** To establish baseline protocol behavior, verify TCP handshake completion (`SYN`, `SYN-ACK`, `ACK`), and identify potential cleartext credential or data exposure.
+- **Tool(s) used:**
+  - **`tcpdump`:** Command-line packet analyzer used (`sudo tcpdump -i eth0 -v -c 25 -w capture.pcap`) to capture raw network frames and save them in `.pcap` format for offline forensic inspection.
+  - **Wireshark:** Graphical protocol analyzer used to apply display filters (`http`, `dns`, `icmp`, `tcp.port == 80`) and follow TCP streams to examine human-readable packet payloads.
+
+---
+
+## Entry 4
 - **Date:** December 13, 2026
 - **Entry:** 4
 - **Description:** Configured and executed Suricata IDS/IPS using custom signature rules (`custom.rules`) against captured network traffic (`sample.pcap`) to trigger HTTP alerts and analyze structured telemetry logs (`fast.log` and `eve.json`). This activity aligns with the **Detection and Analysis** phase of the NIST Incident Response Lifecycle, focusing on signature-based network monitoring and flow correlation.
@@ -108,7 +124,23 @@ Kết quả VirusTotal xác nhận hơn 50 hãng bảo mật phát hiện độc
 
 ---
 
-### Mục ghi số 4 (Entry #4)
+#### Mục 3: Bắt Gói tin Mạng & Phân tích Giao thức
+- **Ngày ghi nhận (Date):** 10/12/2026
+- **Số thứ tự (Entry):** 3
+- **Mô tả (Description):** Bắt và kiểm tra lưu lượng mạng thực tế (`capture.pcap`) bằng `tcpdump` và Wireshark để phân tích quy trình bắt tay ba bước TCP, truy vấn phân giải tên miền DNS và tiêu đề gói tin HTTP/ICMP không mã hóa trong giai đoạn **Phát hiện và Phân tích (Detection and Analysis)** của vòng đời ứng phó sự cố NIST.
+- **Phân tích 5 W's:**
+  - **Ai gây ra / thực hiện? (Who):** Chuyên viên phân tích bảo mật SOC giám sát lưu lượng trên giao diện mạng cục bộ (`eth0`) nhằm phát hiện kết nối bất thường hoặc rò rỉ giao thức dạng văn bản thuần.
+  - **Chuyện gì đã xảy ra? (What):** Thu thập gói tin trực tiếp qua `tcpdump`, áp dụng bộ lọc hiển thị cho DNS, HTTP, ICMP và TCP trong Wireshark, đồng thời tái dựng luồng HTTP để kiểm tra dữ liệu tầng ứng dụng.
+  - **Sự cố / hoạt động xảy ra khi nào? (When):** Thực hiện trong phiên giám sát lưu lượng mạng và kiểm thử phân tích gói tin ngày 10/12/2026.
+  - **Xảy ra ở đâu? (Where):** Trên máy trạm phân tích Linux giám sát kết nối giữa các máy khách nội bộ với máy chủ web và DNS bên ngoài.
+  - **Tại sao thực hiện? (Why):** Nhằm thiết lập chuẩn hành vi giao thức mạng, xác minh quá trình thiết lập kết nối TCP (`SYN`, `SYN-ACK`, `ACK`) và phát hiện nguy cơ lộ lọt dữ liệu không mã hóa.
+- **Công cụ sử dụng (Tool(s) Used):**
+  - **`tcpdump`:** Công cụ phân tích gói tin dòng lệnh (`sudo tcpdump -i eth0 -v -c 25 -w capture.pcap`) dùng để bắt khung dữ liệu mạng thô và lưu thành tệp `.pcap` phục vụ điều tra ngoại tuyến.
+  - **Wireshark:** Công cụ phân tích giao thức đồ họa dùng để lọc lưu lượng (`http`, `dns`, `icmp`, `tcp.port == 80`) và theo dõi luồng TCP (`Follow TCP Stream`) nhằm đọc nội dung gói tin.
+
+---
+
+#### Mục 4: Giám sát Cảnh báo & Nhật ký Cấu trúc với Suricata IDS
 - **Ngày (Date):** 13/12/2026
 - **Số mục (Entry):** 4
 - **Mô tả (Description):** Cấu hình và vận hành hệ thống Suricata IDS/IPS với tệp quy tắc tùy chỉnh (`custom.rules`) trên dữ liệu bắt gói tin mạng (`sample.pcap`) để kích hoạt cảnh báo HTTP và phân tích nhật ký cấu trúc (`fast.log` và `eve.json`). Hoạt động này thuộc giai đoạn **Phát hiện và Phân tích (Detection and Analysis)** trong vòng đời ứng phó sự cố NIST, tập trung vào giám sát mạng dựa trên chữ ký và đối chiếu luồng kết nối.
