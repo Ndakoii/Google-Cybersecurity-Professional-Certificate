@@ -43,6 +43,31 @@ VirusTotal analysis confirmed >50 vendor detections and a negative community sco
 
 ---
 
+### Entry #4
+- **Date:** December 13, 2026
+- **Entry:** 4
+- **Description:** Configured and executed Suricata IDS/IPS using custom signature rules (`custom.rules`) against captured network traffic (`sample.pcap`) to trigger HTTP alerts and analyze structured telemetry logs (`fast.log` and `eve.json`). This activity aligns with the **Detection and Analysis** phase of the NIST Incident Response Lifecycle, focusing on signature-based network monitoring and flow correlation.
+- **The 5 W's:**
+  - **Who:** SOC Security Analyst monitoring internal subnet `$HOME_NET` (`172.21.224.0/20`) communicating with external web servers (`$EXTERNAL_NET`).
+  - **What:** Triggered custom Suricata signature `sid:12345` (`msg:"GET on wire"`) detecting outbound HTTP `GET` requests over established TCP connections and correlated network flows via 16-digit `flow_id` identifiers.
+  - **When:** Observed in packet capture telemetry timestamps (`12:38:34` and `12:38:58` UTC) during offline PCAP replay inspection.
+  - **Where:** Internal client host `172.21.224.2` initiating outbound HTTP traffic on port `80` to external destination IPs `142.250.1.139` and `142.250.1.102`, logged under `/var/log/suricata/`.
+  - **Why:** To validate custom IDS rule syntax (action, header, and rule options) and inspect multi-layered network telemetry for suspicious or unauthorized outbound web activity.
+- **Tool(s) used:**
+  - **Suricata IDS/IPS:** Replayed `sample.pcap` offline (`sudo suricata -r sample.pcap -S custom.rules -k none`) to evaluate signature conditions and generate alert and network telemetry logs.
+  - **`jq` (Command-Line JSON Processor):** Parsed and filtered `/var/log/suricata/eve.json` to extract alert severity (`3`), signature names, destination IPs, and correlate full session telemetry using `flow_id`.
+
+## Reflections / Notes (Course 6 Wrap-Up)
+
+1. **Were there any specific activities that were challenging for you? Why or why not?**
+   Transitioning from raw packet inspection in `tcpdump` and Wireshark to writing and querying structured rules in Suricata and `jq` was initially challenging because even a minor syntax or quoting error can break rule parsing or JSON filtering. Practicing step-by-step PCAP replay and isolating specific fields like `flow_id` helped overcome that learning curve.
+2. **Has your understanding of incident detection and response changed since taking this course?**
+   Yes, my understanding shifted from viewing security alerts as isolated events to treating incident response as a structured, repeatable lifecycle anchored in NIST phases and playbooks. I now recognize how clear documentation, chain-of-custody discipline, and blameless post-incident reviews directly strengthen organizational resilience.
+3. **Was there a specific tool or concept that you enjoyed the most? Why?**
+   I enjoyed working with Suricata IDS and `eve.json` telemetry the most because it bridges packet-level network visibility with SIEM-ready structured logging. Seeing how a single custom rule translates raw packet headers into actionable alerts and correlated `flow_id` records made network defense feel concrete and practical.
+
+---
+
 ## 🇻🇳 Bản dịch Tiếng Việt (Vietnamese Translation)
 
 ### Nhật ký Xử lý Sự cố (Incident Handler's Journal)
@@ -80,3 +105,28 @@ Các câu hỏi cần xác minh tiếp theo bao gồm: phòng khám có duy trì
 
 ##### Ghi chú Bổ sung (Additional Notes)
 Kết quả VirusTotal xác nhận hơn 50 hãng bảo mật phát hiện độc hại cùng điểm cộng đồng âm cho mã băm `bfsvc.exe`. Tuân thủ **Phishing Playbook (Phiên bản 1.0)** từ Bước 1 đến Bước 3.2, trạng thái ticket cảnh báo đã được chuyển từ `Investigating` sang **`Escalated`** và chuyển cấp chính thức lên **SOC Tier 2** kèm đầy đủ bằng chứng SHA256/C2 và 3 lý do chuyển cấp. Biện pháp cô lập khẩn cấp gồm cách ly máy trạm bị nhiễm, chặn `org.misecure.com` và `207.148.109.242` trên tường lửa/DNS, săn tìm dấu vết mã băm SHA256 và `bfsvc.exe` trên toàn bộ log SIEM/EDR, đồng thời đặt lại mật khẩu tài khoản phòng ngừa mô-đun ghi nhận thao tác phím (Input Capture).
+
+---
+
+### Mục ghi số 4 (Entry #4)
+- **Ngày (Date):** 13/12/2026
+- **Số mục (Entry):** 4
+- **Mô tả (Description):** Cấu hình và vận hành hệ thống Suricata IDS/IPS với tệp quy tắc tùy chỉnh (`custom.rules`) trên dữ liệu bắt gói tin mạng (`sample.pcap`) để kích hoạt cảnh báo HTTP và phân tích nhật ký cấu trúc (`fast.log` và `eve.json`). Hoạt động này thuộc giai đoạn **Phát hiện và Phân tích (Detection and Analysis)** trong vòng đời ứng phó sự cố NIST, tập trung vào giám sát mạng dựa trên chữ ký và đối chiếu luồng kết nối.
+- **5 yếu tố cốt lõi (The 5 W's):**
+  - **Ai (Who):** Chuyên viên phân tích bảo mật SOC giám sát dải mạng nội bộ `$HOME_NET` (`172.21.224.0/20`) kết nối ra các máy chủ web bên ngoài (`$EXTERNAL_NET`).
+  - **Cái gì (What):** Kích hoạt chữ ký Suricata tùy chỉnh `sid:12345` (`msg:"GET on wire"`) phát hiện các yêu cầu HTTP `GET` đi ra trên kết nối TCP đã thiết lập và liên kết luồng mạng qua mã `flow_id` 16 chữ số.
+  - **Khi nào (When):** Ghi nhận tại các mốc thời gian trong tệp bắt gói tin (`12:38:34` và `12:38:58` UTC) trong quá trình chạy lại PCAP ngoại tuyến.
+  - **Ở đâu (Where):** Máy trạm nội bộ `172.21.224.2` gửi lưu lượng HTTP qua cổng `80` tới các IP đích bên ngoài `142.250.1.139` và `142.250.1.102`, lưu nhật ký tại `/var/log/suricata/`.
+  - **Tại sao (Why):** Nhằm kiểm thử cú pháp quy tắc IDS tùy chỉnh (hành động, tiêu đề, tùy chọn) và phân tích dữ liệu đo lường mạng đa tầng để phát hiện lưu lượng web bất thường hoặc trái phép.
+- **Công cụ sử dụng (Tool(s) used):**
+  - **Suricata IDS/IPS:** Chạy lại tệp `sample.pcap` ngoại tuyến (`sudo suricata -r sample.pcap -S custom.rules -k none`) để đối chiếu điều kiện chữ ký và xuất nhật ký cảnh báo cùng dữ liệu lưu lượng.
+  - **`jq` (Trình xử lý JSON dòng lệnh):** Phân tích và lọc tệp `/var/log/suricata/eve.json` để trích xuất mức độ nghiêm trọng (`severity: 3`), tên chữ ký, IP đích và xâu chuỗi toàn bộ phiên kết nối qua `flow_id`.
+
+## Chiêm nghiệm & Ghi chú (Tổng kết Course 6)
+
+1. **Có hoạt động nào gây khó khăn cho bạn không? Tại sao có hoặc tại sao không?**
+   Việc chuyển từ phân tích gói tin thô trên `tcpdump` và Wireshark sang viết quy tắc Suricata và truy vấn JSON bằng `jq` ban đầu khá thử thách vì chỉ một lỗi nhỏ về cú pháp hoặc dấu ngoặc cũng khiến lệnh lọc thất bại. Thực hành chạy lại từng tệp PCAP và tách riêng từng trường như `flow_id` đã giúp mình làm chủ quy trình này.
+2. **Hiểu biết của bạn về phát hiện và ứng phó sự cố đã thay đổi như thế nào sau khóa học?**
+   Có, góc nhìn của mình đã chuyển từ việc xem các cảnh báo bảo mật là những sự kiện rời rạc sang tiếp cận ứng phó sự cố theo một vòng đời bài bản, có tính lặp lại dựa trên khung NIST và playbook. Mình nhận ra tầm quan trọng của việc ghi chép rõ ràng, bảo quản chuỗi bằng chứng và họp rút kinh nghiệm không đổ lỗi giúp nâng cao năng lực phòng thủ của tổ chức.
+3. **Bạn thích công cụ hoặc khái niệm nào nhất? Tại sao?**
+   Mình thích làm việc với Suricata IDS và dữ liệu đo lường `eve.json` nhất vì nó kết nối trực tiếp khả năng quan sát gói tin tầng mạng với định dạng nhật ký có cấu trúc sẵn sàng cho SIEM. Việc thấy một quy tắc tùy chỉnh chuyển đổi các tiêu đề gói tin thô thành cảnh báo hữu ích và các bản ghi `flow_id` liên kết chặt chẽ giúp công việc phòng thủ mạng trở nên rất thực tế.
