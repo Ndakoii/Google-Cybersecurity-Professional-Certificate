@@ -52,7 +52,8 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 | 19 | [Examining Alerts, Logs, and Custom Rules with Suricata IDS](./05-incident-detection-and-response/suricata-alerts-and-rules-lab.md) *(EN/VI)* | Course 6 (Mod 4) | Intrusion Detection & SIEM | Suricata, IDS/IPS, Custom Rules, `eve.json`, `jq` | ✅ Completed |
 | 20 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
 | 21 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
-| 22 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
+| 22 | [Practice Writing Python Code in a Notebook Environment](./06-automate-cybersecurity-tasks-with-python/practice-writing-python-code-lab.md) *(EN/VI)* | Course 7 (Mod 1) | Python Fundamentals | Python 3, Jupyter Notebook, Markdown, `print()` | ✅ Completed |
+| 23 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
 
 ---
 
@@ -64,7 +65,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 4. **Course 4:** Tools of the Trade: Linux and SQL — *Linux OS administration, filesystem permissions, and SQL security investigations.* → [`03-linux-sql-labs/`](./03-linux-sql-labs/linux-file-permissions.md)
 5. **Course 5:** Assets, Threats, and Vulnerabilities — *Asset classification, cryptography, NIST/CVE/CVSS vulnerability analysis, and threat modeling.* → [`04-vulnerability-management/`](./04-vulnerability-management/lab-01-decrypt-encrypted-message.md)
 6. **Course 6:** Sound the Alarm: Detection and Response — *SIEM triage, Wireshark packet inspection, IDS/IPS, and incident handling.* → [`05-incident-detection-and-response/`](./05-incident-detection-and-response/incident-handlers-journal.md) · [`05-incident-response/`](./05-incident-response/incident-handlers-journal.md)
-7. **Course 7:** Automate Cybersecurity Tasks with Python — *Python scripting for log parsing and automated allow-list updates.* → [`06-python-automation/`](./06-python-automation/README.md)
+7. **Course 7:** Automate Cybersecurity Tasks with Python — *Python fundamentals, notebook-based coding, scripting for log parsing, and automated allow-list updates.* → [`06-automate-cybersecurity-tasks-with-python/`](./06-automate-cybersecurity-tasks-with-python/practice-writing-python-code-lab.md) · [`06-python-automation/`](./06-python-automation/README.md)
 8. **Course 8:** Put It to Work: Prepare for Cybersecurity Jobs — *Incident escalation, stakeholder communication, and technical portfolio readiness.*
 9. **Course 9:** Accelerate Your Job Search with AI — *AI-assisted security workflows, interview preparation, and career readiness.*
 
@@ -104,6 +105,8 @@ Google_Cybersecurity_Professional_Certificate/
 │   └── wireshark-packet-analysis-lab.md
 ├── 05-incident-response/
 │   └── incident-handlers-journal.md
+├── 06-automate-cybersecurity-tasks-with-python/
+│   └── practice-writing-python-code-lab.md
 └── 06-python-automation/
     ├── README.md
     └── update_allow_list.py
