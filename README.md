@@ -27,7 +27,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 
 ## 📂 Projects Index
 
-> **Bilingual Reports:** Completed reports (`01`–`17`) are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
+> **Bilingual Reports:** Completed lab reports are written in a **bilingual format** — full industry-standard English technical report followed by a complete Vietnamese translation (`Anh - Việt`).
 
 | # | Project / Artifact | Course | Domain | Key Tools & Concepts | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -53,7 +53,8 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 | 20 | [Asset, Threat & Vulnerability Assessment](./04-vulnerability-management/vulnerability-assessment.md) | Course 5 | Vulnerability Mgmt | CVE, CVSS, Threat Modeling | 🔜 Upcoming |
 | 21 | [Incident Handler's Journal — SIEM & Wireshark](./05-incident-detection-and-response/incident-handlers-journal.md) | Course 6 | Incident Response | SIEM Logs, Wireshark, IoC Triage | 🔜 Upcoming |
 | 22 | [Practice Writing Python Code in a Notebook Environment — Lab Report](./06-python-automation/practice-writing-python-code-lab.md) *(EN/VI)* · [Jupyter Notebook](./06-python-automation/practice-writing-python-code.ipynb) · [Python Script](./06-python-automation/practice_writing_python_code.py) | Course 7 (Mod 1) | Python Fundamentals | Python 3, Jupyter Notebook, Markdown, `print()` | ✅ Completed |
-| 23 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
+| 23 | [Assign Python Variables & Inspect Data Types — Lab Report](./06-python-automation/assign-python-variables-lab.md) *(EN/VI)* · [Jupyter Notebook](./06-python-automation/assign-python-variables.ipynb) · [Python Script](./06-python-automation/assign_python_variables.py) | Course 7 (Mod 1) | Python Fundamentals | Python 3, `str`, `list`, `int`, `bool`, `type()`, `<=` | ✅ Completed |
+| 24 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
 
 ---
 
@@ -65,7 +66,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 4. **Course 4:** Tools of the Trade: Linux and SQL — *Linux OS administration, filesystem permissions, and SQL security investigations.* → [`03-linux-sql-labs/`](./03-linux-sql-labs/linux-file-permissions.md)
 5. **Course 5:** Assets, Threats, and Vulnerabilities — *Asset classification, cryptography, NIST/CVE/CVSS vulnerability analysis, and threat modeling.* → [`04-vulnerability-management/`](./04-vulnerability-management/lab-01-decrypt-encrypted-message.md)
 6. **Course 6:** Sound the Alarm: Detection and Response — *SIEM triage, Wireshark packet inspection, IDS/IPS, and incident handling.* → [`05-incident-detection-and-response/`](./05-incident-detection-and-response/incident-handlers-journal.md)
-7. **Course 7:** Automate Cybersecurity Tasks with Python — *Python fundamentals, notebook-based coding, scripting for log parsing, and automated allow-list updates.* → [`06-python-automation/`](./06-python-automation/README.md) · [Bilingual lab report](./06-python-automation/practice-writing-python-code-lab.md) · [Jupyter Notebook](./06-python-automation/practice-writing-python-code.ipynb) · [Python Script](./06-python-automation/practice_writing_python_code.py)
+7. **Course 7:** Automate Cybersecurity Tasks with Python — *Python fundamentals, notebook-based coding, scripting for log parsing, and automated allow-list updates.* → [`06-python-automation/`](./06-python-automation/README.md) · [Practice Python](./06-python-automation/practice-writing-python-code-lab.md) · [Assign Variables (Report)](./06-python-automation/assign-python-variables-lab.md) · [Notebook](./06-python-automation/assign-python-variables.ipynb) · [Script](./06-python-automation/assign_python_variables.py)
 8. **Course 8:** Put It to Work: Prepare for Cybersecurity Jobs — *Incident escalation, stakeholder communication, and technical portfolio readiness.*
 9. **Course 9:** Accelerate Your Job Search with AI — *AI-assisted security workflows, interview preparation, and career readiness.*
 
@@ -105,6 +106,9 @@ Google_Cybersecurity_Professional_Certificate/
 │   └── wireshark-packet-analysis-lab.md
 └── 06-python-automation/
     ├── README.md
+    ├── assign-python-variables-lab.md
+    ├── assign-python-variables.ipynb
+    ├── assign_python_variables.py
     ├── practice-writing-python-code-lab.md
     ├── practice-writing-python-code.ipynb
     ├── practice_writing_python_code.py
