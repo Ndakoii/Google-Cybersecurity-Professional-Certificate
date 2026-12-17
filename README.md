@@ -56,7 +56,8 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 | 23 | [Assign Python Variables & Inspect Data Types — Lab Report](./06-python-automation/assign-python-variables-lab.md) *(EN/VI)* · [Jupyter Notebook](./06-python-automation/assign-python-variables.ipynb) · [Python Script](./06-python-automation/assign_python_variables.py) | Course 7 (Mod 1) | Python Fundamentals | Python 3, `str`, `list`, `int`, `bool`, `type()`, `<=` | ✅ Completed |
 | 24 | [Create Conditional Statements for OS Patching & Access Control — Lab Report](./06-python-automation/create-conditional-statement-lab.md) *(EN/VI)* · [Jupyter Notebook](./06-python-automation/create-conditional-statement.ipynb) · [Python Script](./06-python-automation/create_conditional_statement.py) | Course 7 (Mod 2) | Python Control Flow | Python 3, `if`/`elif`/`else`, `in`, `and`, `or` | ✅ Completed |
 | 25 | [Create Iterative Loops for Network Triage & Employee ID Generation — Lab Report](./06-python-automation/create-loops-lab.md) *(EN/VI)* · [Jupyter Notebook](./06-python-automation/create-loops.ipynb) · [Python Script](./06-python-automation/create_loops.py) | Course 7 (Mod 2) | Python Control Flow | Python 3, `for`, `while`, `range()`, `break` | ✅ Completed |
-| 26 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
+| 26 | [Define and Call Functions for Security Alerts & Allow-List Formatting — Lab Report](./06-python-automation/define-and-call-function-lab.md) *(EN/VI)* · [Jupyter Notebook](./06-python-automation/define-and-call-function.ipynb) · [Python Script](./06-python-automation/define_and_call_function.py) | Course 7 (Mod 3) | Python Functions & String Formatting | `def`, `for`, String Concatenation, Lists | ✅ Completed |
+| 27 | [Automated IP Allow List Updater (Script & Docs)](./06-python-automation/README.md) · [`update_allow_list.py`](./06-python-automation/update_allow_list.py) | Course 7 | Security Automation | Python, File I/O, String Parsing | 🔜 Upcoming |
 
 ---
 
@@ -68,7 +69,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 4. **Course 4:** Tools of the Trade: Linux and SQL — *Linux OS administration, filesystem permissions, and SQL security investigations.* → [`03-linux-sql-labs/`](./03-linux-sql-labs/linux-file-permissions.md)
 5. **Course 5:** Assets, Threats, and Vulnerabilities — *Asset classification, cryptography, NIST/CVE/CVSS vulnerability analysis, and threat modeling.* → [`04-vulnerability-management/`](./04-vulnerability-management/lab-01-decrypt-encrypted-message.md)
 6. **Course 6:** Sound the Alarm: Detection and Response — *SIEM triage, Wireshark packet inspection, IDS/IPS, and incident handling.* → [`05-incident-detection-and-response/`](./05-incident-detection-and-response/incident-handlers-journal.md)
-7. **Course 7:** Automate Cybersecurity Tasks with Python — *Python fundamentals, conditional control flow, iterative loops, notebook-based coding, scripting for log parsing, and automated allow-list updates.* → [`06-python-automation/`](./06-python-automation/README.md) · [Practice Python](./06-python-automation/practice-writing-python-code-lab.md) · [Assign Variables](./06-python-automation/assign-python-variables-lab.md) · [Conditionals](./06-python-automation/create-conditional-statement-lab.md) · [Create Loops (Report)](./06-python-automation/create-loops-lab.md) · [Notebook](./06-python-automation/create-loops.ipynb) · [Script](./06-python-automation/create_loops.py)
+7. **Course 7:** Automate Cybersecurity Tasks with Python — *Python fundamentals, conditional control flow, iterative loops, reusable functions, notebook-based coding, scripting for log parsing, and automated allow-list updates.* → [`06-python-automation/`](./06-python-automation/README.md) · [Practice Python](./06-python-automation/practice-writing-python-code-lab.md) · [Assign Variables](./06-python-automation/assign-python-variables-lab.md) · [Conditionals](./06-python-automation/create-conditional-statement-lab.md) · [Create Loops](./06-python-automation/create-loops-lab.md) · [Define and Call Functions (Report)](./06-python-automation/define-and-call-function-lab.md) · [Notebook](./06-python-automation/define-and-call-function.ipynb) · [Script](./06-python-automation/define_and_call_function.py)
 8. **Course 8:** Put It to Work: Prepare for Cybersecurity Jobs — *Incident escalation, stakeholder communication, and technical portfolio readiness.*
 9. **Course 9:** Accelerate Your Job Search with AI — *AI-assisted security workflows, interview preparation, and career readiness.*
 
@@ -117,6 +118,9 @@ Google_Cybersecurity_Professional_Certificate/
     ├── create-loops-lab.md
     ├── create-loops.ipynb
     ├── create_loops.py
+    ├── define-and-call-function-lab.md
+    ├── define-and-call-function.ipynb
+    ├── define_and_call_function.py
     ├── practice-writing-python-code-lab.md
     ├── practice-writing-python-code.ipynb
     ├── practice_writing_python_code.py
