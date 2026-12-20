@@ -65,6 +65,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 | 32 | [Automated IP Allow-List Update Algorithm — Lab Report](./06-python-automation/update-allow-list-lab.md) *(EN/VI)* · [Jupyter Notebook](./06-python-automation/update-allow-list.ipynb) · [Python Script](./06-python-automation/update_allow_list.py) | Course 7 (Mod 4) | Python Access Control Automation | File I/O, `.split()`, `.join()`, `.remove()`, Functions | ✅ Completed |
 | 33 | [Portfolio Activity: Update a File Through a Python Algorithm](./06-python-automation/portfolio-update-allow-list.md) *(EN/VI)* | Course 7 (Mod 4) | Healthcare Access Control | Python File I/O, IP Allow-List Automation, Algorithm Documentation | ✅ Completed |
 | 34 | [Debug Python Code — Lab Report](./06-python-automation/debug-python-code-lab.md) *(EN/VI)* · [Jupyter Notebook](./06-python-automation/debug-python-code.ipynb) · [Python Script](./06-python-automation/debug_python_code.py) | Course 7 (Mod 4) | Python Debugging | Syntax Errors, Exceptions, Logic Errors, Indexing, File I/O | ✅ Completed |
+| 35 | [Explore Cybersecurity Organizations & Career Alignment](./07-cybersecurity-job-preparation/explore-cybersecurity-organizations-lab.md) *(EN/VI)* | Course 8 (Mod 4) | Career Readiness & GRC | OWASP, ISC2 (CC/CISSP), CSA, Career Alignment | ✅ Completed |
 
 ---
 
@@ -77,7 +78,7 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 5. **Course 5:** Assets, Threats, and Vulnerabilities — *Asset classification, cryptography, NIST/CVE/CVSS vulnerability analysis, and threat modeling.* → [`04-vulnerability-management/`](./04-vulnerability-management/lab-01-decrypt-encrypted-message.md)
 6. **Course 6:** Sound the Alarm: Detection and Response — *SIEM triage, Wireshark packet inspection, IDS/IPS, and incident handling.* → [`05-incident-detection-and-response/`](./05-incident-detection-and-response/incident-handlers-journal.md)
 7. **Course 7:** Automate Cybersecurity Tasks with Python — *Python fundamentals, conditional control flow, iterative loops, reusable functions, string manipulation, access-control algorithms, regular expressions, file I/O, debugging, notebook-based coding, scripting for log parsing, and automated allow-list updates.* → [`06-python-automation/`](./06-python-automation/README.md) · [Practice Python](./06-python-automation/practice-writing-python-code-lab.md) · [Assign Variables](./06-python-automation/assign-python-variables-lab.md) · [Conditionals](./06-python-automation/create-conditional-statement-lab.md) · [Create Loops](./06-python-automation/create-loops-lab.md) · [Define and Call Functions (Report)](./06-python-automation/define-and-call-function-lab.md) · [Notebook](./06-python-automation/define-and-call-function.ipynb) · [Script](./06-python-automation/define_and_call_function.py) · [Create More Functions (Report)](./06-python-automation/create-more-functions-lab.md) · [Notebook](./06-python-automation/create-more-functions.ipynb) · [Script](./06-python-automation/create_more_functions.py) · [Work with Strings (Report)](./06-python-automation/work-with-strings-lab.md) · [Notebook](./06-python-automation/work-with-strings.ipynb) · [Script](./06-python-automation/work_with_strings.py) · [Develop Algorithm (Report)](./06-python-automation/develop-algorithm-lab.md) · [Notebook](./06-python-automation/develop-algorithm.ipynb) · [Script](./06-python-automation/develop_algorithm.py) · [Regex Pattern Matching (Report)](./06-python-automation/regex-pattern-matching-lab.md) · [Notebook](./06-python-automation/regex-pattern-matching.ipynb) · [Script](./06-python-automation/regex_pattern_matching.py) · [Import & Parse Text File (Report)](./06-python-automation/import-parse-text-file-lab.md) · [Notebook](./06-python-automation/import-parse-text-file.ipynb) · [Script](./06-python-automation/import_parse_text_file.py) · [Update Allow List (Report)](./06-python-automation/update-allow-list-lab.md) · [Notebook](./06-python-automation/update-allow-list.ipynb) · [Script](./06-python-automation/update_allow_list.py) · [Portfolio Activity: Update Allow List](./06-python-automation/portfolio-update-allow-list.md) · [Debug Python Code (Report)](./06-python-automation/debug-python-code-lab.md) · [Notebook](./06-python-automation/debug-python-code.ipynb) · [Script](./06-python-automation/debug_python_code.py)
-8. **Course 8:** Put It to Work: Prepare for Cybersecurity Jobs — *Incident escalation, stakeholder communication, and technical portfolio readiness.*
+8. **Course 8:** Put It to Work: Prepare for Cybersecurity Jobs — *Incident escalation, stakeholder communication, cybersecurity organizations, and technical portfolio readiness.* → [`07-cybersecurity-job-preparation/`](./07-cybersecurity-job-preparation/explore-cybersecurity-organizations-lab.md)
 9. **Course 9:** Accelerate Your Job Search with AI — *AI-assisted security workflows, interview preparation, and career readiness.*
 
 ---
@@ -114,7 +115,7 @@ Google_Cybersecurity_Professional_Certificate/
 │   ├── suricata-alerts-and-rules-lab.md
 │   ├── tcpdump-packet-capture-lab.md
 │   └── wireshark-packet-analysis-lab.md
-└── 06-python-automation/
+├── 06-python-automation/
     ├── README.md
     ├── assign-python-variables-lab.md
     ├── assign-python-variables.ipynb
@@ -153,6 +154,8 @@ Google_Cybersecurity_Professional_Certificate/
     ├── debug-python-code-lab.md
     ├── debug-python-code.ipynb
     └── debug_python_code.py
+└── 07-cybersecurity-job-preparation/
+    └── explore-cybersecurity-organizations-lab.md
 ```
 
 ---
