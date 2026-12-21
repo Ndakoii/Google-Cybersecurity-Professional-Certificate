@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Content Security Policy
+  - default-src 'none' blocks every network request, which enforces the "nothing leaves the browser" promise.
+  - The script runs only if it matches this hash, so an injected script tag or onerror handler cannot execute.
+  - If you edit the script below, update the hash: the browser console prints the new value when it blocks the old one.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RtHXZG+hcRikfZYrbJNaidkHq5q/+nwCDjVGlAOteQ4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Client-side triage of sign-in and access logs against a built-in escalation playbook.">
+<title>Threat Assessment App</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1014;
+    --panel: #151921;
+    --hover: #1b202b;
+    --line: #262c38;
+    --text: #e6e9ef;
+    --muted: #8b95a7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bar: 44px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.5 var(--sans); }
+  p { margin: 0; }
+  code, kbd, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  code { font-size: 12px; color: var(--text); }
+  .muted { color: var(--muted); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
+
+  .High   { --tone: #e5534b; --ink: #f0837c; --tint: rgba(229, 83, 75, .12);  --edge: rgba(229, 83, 75, .45); }
+  .Medium { --tone: #d29922; --ink: #e3b04b; --tint: rgba(210, 153, 34, .12); --edge: rgba(210, 153, 34, .45); }
+  .Low    { --tone: #3fb950; --ink: #62c873; --tint: rgba(63, 185, 80, .12);  --edge: rgba(63, 185, 80, .45); }
+  .Review { --tone: #58a6ff; --ink: #7ab8ff; --tint: rgba(88, 166, 255, .12); --edge: rgba(88, 166, 255, .45); }
+
+  /* Top bar */
+  .bar { position: sticky; top: 0; z-index: 10; height: var(--bar); background: var(--panel); border-bottom: 1px solid var(--line); }
+  .bar > div { display: flex; align-items: center; gap: 12px; height: 100%; max-width: 1360px; margin: 0 auto; padding: 0 20px; }
+  .bar h1 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+  .tag { padding: 1px 7px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; font-size: 11px; white-space: nowrap; }
+  .link { margin-left: auto; padding: 4px 0; background: none; border: 0; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .link:hover, .link[aria-expanded="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+  main { max-width: 1360px; margin: 0 auto; padding: 16px 20px 48px; }
+
+  /* Playbook drawer */
+  .drawer { margin-bottom: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  .rules { margin: 0; padding: 0; list-style: none; }
+  .rules li { display: grid; grid-template-columns: 112px 200px 1fr 1fr; gap: 4px 16px; padding: 9px 12px; border-top: 1px solid var(--line); font-size: 12px; }
+  .rules li:first-child { border-top: 0; }
+  .rules .head { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .rules .id { font-family: var(--mono); color: var(--muted); }
+  .notes { margin: 0; padding: 9px 12px 9px 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+
+  /* Severity label */
+  .sev { display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 7px; color: var(--ink); background: var(--tint); border: 1px solid var(--edge); border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--tone); }
+
+  /* Input */
+  .intro { display: grid; gap: 2px; margin-bottom: 10px; color: var(--muted); font-size: 12px; }
+  .intro strong { color: var(--text); font-weight: 500; }
+  .field-head { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  textarea {
+    display: block; width: 100%; min-height: 168px; padding: 10px 12px; resize: vertical;
+    background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px;
+    font: 12px/1.6 var(--mono); font-variant-numeric: tabular-nums;
+  }
+  textarea:focus-visible { outline: 0; border-color: var(--muted); }
+  .actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .btn { height: 30px; padding: 0 14px; background: transparent; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .btn:hover { background: var(--hover); }
+  .btn.primary { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 600; }
+  .btn.primary:hover { background: #fff; }
+  .shortcut { color: var(--muted); font-size: 11px; }
+  kbd { padding: 0 4px; border: 1px solid var(--line); border-radius: 3px; font-size: 10.5px; }
+  #clear { margin-left: auto; }
+  .warning { margin-top: 10px; padding: 8px 12px; background: rgba(210, 153, 34, .10); border: 1px solid rgba(210, 153, 34, .45); border-radius: 4px; }
+
+  /* Results */
+  #results { margin-top: 20px; }
+  #results:focus { outline: 0; }
+  .strip { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .metric { flex: 1; display: flex; flex-direction: column; gap: 1px; padding: 8px 14px 6px; text-align: left; background: none; border: 0; border-left: 1px solid var(--line); border-bottom: 2px solid transparent; border-radius: 0; }
+  .metric:first-child { border-left: 0; }
+  .metric:hover { background: var(--hover); }
+  .metric[aria-pressed="true"] { background: var(--hover); border-bottom-color: var(--tone, var(--text)); }
+  .metric:focus-visible { outline-offset: -3px; }
+  .metric .count { font: 600 20px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+  .metric .name { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+  .report-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 8px; font-size: 12px; color: var(--muted); }
+
+  .table-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  th { position: sticky; top: var(--bar); z-index: 2; padding: 7px 10px; text-align: left; background: var(--panel); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
+  th:first-child { border-top-left-radius: 5px; }
+  th:last-child { border-top-right-radius: 5px; }
+  th:nth-child(1) { width: 104px; }
+  th:nth-child(2) { width: 158px; }
+  th:nth-child(3) { width: 124px; }
+  th:nth-child(4) { width: 108px; }
+  th:nth-child(5) { width: 112px; }
+  td { padding: 8px 10px; vertical-align: top; border-top: 1px solid var(--line); overflow-wrap: anywhere; line-height: 1.45; }
+  tbody tr:first-child td { border-top: 0; }
+  tbody tr:hover td { background: var(--hover); }
+  td.m { font: 12px/1.45 var(--mono); font-variant-numeric: tabular-nums; }
+  td .sub { display: block; margin-top: 2px; color: var(--muted); font: 11px/1.4 var(--sans); }
+  td .sub.mono { font-family: var(--mono); }
+  td .missing { color: #e3b04b; }
+  td .invalid { color: #e3b04b; }
+
+  @media (max-width: 980px) {
+    .bar > div, main { padding-left: 14px; padding-right: 14px; }
+    .tag { display: none; }
+    .rules li { grid-template-columns: 1fr; }
+    .rules .head { display: none; }
+    .strip { flex-wrap: wrap; }
+    .metric { flex: 1 1 33%; border-top: 1px solid var(--line); }
+    .metric:first-child { flex-basis: 100%; border-top: 0; }
+    .metric:nth-child(2) { border-left: 0; }
+    .metric:nth-child(5) { border-left: 0; }
+    .report-head { flex-direction: column; align-items: stretch; }
+    table, tbody, tr, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 10px 12px; border-top: 1px solid var(--line); }
+    tbody tr:first-child { border-top: 0; }
+    td, tbody tr:first-child td { padding: 0; border: 0; }
+    td { grid-column: 1 / -1; }
+    td:nth-child(3), td:nth-child(4) { grid-column: auto; }
+    tbody tr:hover td { background: none; }
+    td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font: 500 10.5px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .04em; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div>
+    <h1>Threat Assessment</h1>
+    <span class="tag">Client-side only · Synthetic data</span>
+    <button type="button" class="link" id="toggle-rules" aria-expanded="false" aria-controls="playbook">Escalation playbook</button>
+  </div>
+</header>
+
+<main>
+  <section class="drawer" id="playbook" aria-label="Escalation playbook rules" hidden>
+    <ul class="rules" id="rules"></ul>
+    <ul class="notes">
+      <li>If an event matches several rules, the most severe one applies.</li>
+      <li>User history comes only from the pasted logs. The usual location is the user's earliest successful login in the batch.</li>
+      <li>Events with missing fields are never counted as evidence against other events.</li>
+    </ul>
+  </section>
+
+  <section aria-label="Log input">
+    <div class="intro">
+      <p><strong>Triages sign-in and access logs against the built-in escalation playbook.</strong> Output is a severity-sorted report with escalation guidance.</p>
+      <p>Format: <code>timestamp, user_id, ip_address, location, status[, action]</code>, one event per line. Processed in this tab only; paste synthetic data, never real credentials or internal logs.</p>
+    </div>
+    <div class="field-head"><label for="logs">Log input</label><span>UTC assumed when no zone is given</span></div>
+    <textarea id="logs" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+    <div class="actions">
+      <button type="button" class="btn primary" id="analyze">Analyze logs</button>
+      <span class="shortcut"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>
+      <button type="button" class="btn" id="clear">Clear</button>
+    </div>
+    <p class="warning" id="warning" role="alert" hidden></p>
+  </section>
+
+  <section id="results" aria-label="Triage results" tabindex="-1" hidden>
+    <div class="strip" id="cards"></div>
+    <div class="report-head">
+      <p id="showing" role="status"></p>
+      <button type="button" class="btn" id="export">Export CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Severity</th>
+            <th scope="col">Time</th>
+            <th scope="col">User</th>
+            <th scope="col">IP</th>
+            <th scope="col">Location</th>
+            <th scope="col">Justification</th>
+            <th scope="col">Recommended action</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Playbook: single source of truth for ratings, actions and the reference panel ---------- */
+
+  const FAIL_THRESHOLD = 3;
+  const TRAVEL_MINUTES = 120;
+  const TRAVEL_KM = 1000;
+  const MAINT = { day: 0, startHour: 2, endHour: 4 }; // Sunday 02:00-04:00 UTC
+  const MAX_LINES = 5000;
+  const FALLBACK = 'Outside playbook scope — manual review required';
+
+  const SEVERITIES = ['High', 'Medium', 'Low', 'Needs Review']; // also the fixed sort order
+
+  const PLAYBOOK = {
+    H1: { severity: 'High', title: 'Repeated failed logins',
+      when: `${FAIL_THRESHOLD} or more failed logins for the same user: potential brute-force attack.`,
+      action: 'Review the account immediately, apply a temporary lock and MFA check, and escalate to Tier 2.' },
+    H2: { severity: 'High', title: 'Impossible travel',
+      when: `Successful logins for the same user within 2 hours from different countries, or from recognized major cities at least ${TRAVEL_KM} km apart: potential account compromise.`,
+      action: 'Force session revocation and verify the activity with the user.' },
+    H3: { severity: 'High', title: 'Unauthorized privilege change',
+      when: 'Privilege escalation or role change (attempted or completed) outside the maintenance window.',
+      action: 'Escalate to incident response immediately and confirm whether the change was authorized.' },
+    M1: { severity: 'Medium', title: 'Occasional failed login',
+      when: `1 to ${FAIL_THRESHOLD - 1} failed logins for the same user.`,
+      action: 'Monitor the account and verify with the user if it recurs.' },
+    M2: { severity: 'Medium', title: 'Unusual or new location',
+      when: 'Successful login from a location other than the user\'s usual one, or tagged new_location=true, without impossible travel timing.',
+      action: 'Monitor the account and verify the location with the user if it recurs.' },
+    L1: { severity: 'Low', title: 'Maintenance window activity',
+      when: 'Administrative action on Sunday from 02:00 up to 04:00 UTC, or tagged maintenance_window=true or [MAINT].',
+      action: 'No escalation required; continue standard logging.' },
+    L2: { severity: 'Low', title: 'Routine login',
+      when: 'Successful login that matches the user\'s normal pattern.',
+      action: 'No escalation required; continue standard logging.' },
+    R1: { severity: 'Needs Review', title: 'Missing or unreadable fields',
+      when: 'Timestamp, user ID, IP address, location or status is absent or invalid. Never rated High automatically.',
+      action: 'Recover the missing data from the source system, then analyze the event again.' },
+    R2: { severity: 'Needs Review', title: 'Outside playbook scope',
+      when: `No rule above matches, including a successful login that follows ${FAIL_THRESHOLD} or more failures. Reported as "${FALLBACK}".`,
+      action: 'Have an analyst review this event manually.' }
+  };
+
+  /* ---------- Vocabulary ---------- */
+
+  const norm = (s) => String(s || '').toLowerCase().replace(/[\s_-]+/g, ' ').trim();
+  const isBlank = (s) => ['', '-', 'null', 'none', 'n/a', 'unknown', 'missing'].includes(String(s ?? '').trim().toLowerCase());
+
+  const FAILURE = new Set(['failed', 'fail', 'failure', 'denied', 'rejected', 'unauthorized', 'invalid password',
+    'login failed', 'failed login', 'login failure', 'auth failed', 'authentication failed']);
+  const SUCCESS = new Set(['success', 'successful', 'succeeded', 'ok', 'allowed', 'granted', 'accepted',
+    'login success', 'successful login', 'login successful']);
+  const isStatus = (s) => FAILURE.has(norm(s)) || SUCCESS.has(norm(s));
+
+  const LOGIN = /^(admin |administrator |vpn |sso |remote |user |web |interactive )?(login|log in|logon|log on|signin|sign in|auth|authentication)$/;
+  const PRIVILEGE = /\b(privileges?|priv esc|role (change|changed|assign|assigned|assignment|grant|granted|update|updated)|(change|assign|grant|add|update) (admin )?role|(grant|granted|add|added)( to)? admin|admin (grant|granted|role))\b/;
+  const ADMIN_ACTION = /\b(admin|administrator|patch|patching|config|configuration|service restart|system update|backup)\b/;
+  const ROLE = /^(admin|administrator|root|superuser|user|standard user|guest|analyst|viewer|editor|contractor)$/;
+  const ADMIN_ROLE = /\b(admin|administrator|root|superuser)\b/;
+
+  /* ---------- Field readers ---------- */
+
+  const TS = /^(\d{4})[-/](\d{2})[-/](\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:[.,]\d+)?)?\s*(Z|UTC|GMT|[+-]\d{2}:?\d{2})?$/i;
+
+  // Returns epoch milliseconds, or null when the value is not a real date and time.
+  function parseTime(raw) {
+    const m = TS.exec(String(raw || '').trim().replace(/^\[|\]$/g, ''));
+    if (!m) return null;
+    const [y, mo, d, h, mi, s] = m.slice(1, 7).map((n) => Number(n || 0));
+    if (h > 23 || mi > 59 || s > 59) return null;
+    const utc = Date.UTC(y, mo - 1, d, h, mi, s);
+    const check = new Date(utc);
+    if (check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null; // e.g. Feb 30
+    const zone = /^([+-])(\d{2}):?(\d{2})$/.exec(m[7] || '');
+    return zone ? utc - (zone[1] === '-' ? -1 : 1) * (zone[2] * 60 + Number(zone[3])) * 60000 : utc;
+  }
+  const looksTime = (s) => /^\[?\d{1,4}[-/:]\d/.test(String(s || '').trim());
+
+  const looksIp = (s) => /^\d{1,3}(\.\d{1,3}){3}$/.test(s || '') || isIpv6(s);
+  function isIpv6(s) {
+    if (!/^[0-9a-f:.]*:[0-9a-f:.]*:[0-9a-f:.]*$/i.test(s || '')) return false;
+    try { return Boolean(new URL(`http://[${s}]/`)); } catch { return false; }
+  }
+  const isIp = (s) => /^\d{1,3}(\.\d{1,3}){3}$/.test(s) ? s.split('.').every((n) => Number(n) <= 255) : isIpv6(s);
+
+  /* ---------- Locations ---------- */
+
+  const CITIES = {
+    'new york': ['US', 40.7, -74], 'los angeles': ['US', 34.1, -118.2], 'san francisco': ['US', 37.8, -122.4],
+    'chicago': ['US', 41.9, -87.6], 'seattle': ['US', 47.6, -122.3], 'austin': ['US', 30.3, -97.7], 'dallas': ['US', 32.8, -96.8],
+    'miami': ['US', 25.8, -80.2], 'boston': ['US', 42.4, -71.1], 'denver': ['US', 39.7, -105], 'atlanta': ['US', 33.7, -84.4],
+    'toronto': ['CA', 43.7, -79.4], 'vancouver': ['CA', 49.3, -123.1], 'mexico city': ['MX', 19.4, -99.1],
+    'sao paulo': ['BR', -23.6, -46.6], 'london': ['GB', 51.5, -0.1], 'dublin': ['IE', 53.3, -6.3], 'paris': ['FR', 48.9, 2.4],
+    'madrid': ['ES', 40.4, -3.7], 'berlin': ['DE', 52.5, 13.4], 'frankfurt': ['DE', 50.1, 8.7], 'amsterdam': ['NL', 52.4, 4.9],
+    'rome': ['IT', 41.9, 12.5], 'warsaw': ['PL', 52.2, 21], 'kyiv': ['UA', 50.5, 30.5], 'moscow': ['RU', 55.8, 37.6],
+    'istanbul': ['TR', 41, 29], 'cairo': ['EG', 30, 31.2], 'lagos': ['NG', 6.5, 3.4], 'nairobi': ['KE', -1.3, 36.8],
+    'dubai': ['AE', 25.2, 55.3], 'mumbai': ['IN', 19.1, 72.9], 'delhi': ['IN', 28.6, 77.2], 'bangalore': ['IN', 13, 77.6],
+    'hanoi': ['VN', 21, 105.8], 'ho chi minh city': ['VN', 10.8, 106.7], 'da nang': ['VN', 16.1, 108.2],
+    'bangkok': ['TH', 13.8, 100.5], 'singapore': ['SG', 1.35, 103.8], 'jakarta': ['ID', -6.2, 106.8], 'manila': ['PH', 14.6, 121],
+    'hong kong': ['HK', 22.3, 114.2], 'beijing': ['CN', 39.9, 116.4], 'shanghai': ['CN', 31.2, 121.5], 'seoul': ['KR', 37.6, 127],
+    'tokyo': ['JP', 35.7, 139.7], 'sydney': ['AU', -33.9, 151.2], 'melbourne': ['AU', -37.8, 145]
+  };
+
+  // Country names and codes come from the browser's own region data.
+  const COUNTRIES = new Map();
+  {
+    const names = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' });
+    const skip = new Set(['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ']);
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for (const a of letters) for (const b of letters) {
+      const name = skip.has(a + b) ? null : names.of(a + b);
+      if (!name) continue;
+      const code = new Intl.Locale(`und-${a}${b}`).region; // maps aliases such as UK to GB
+      COUNTRIES.set((a + b).toLowerCase(), code).set(norm(name), code);
+    }
+    Object.entries({ usa: 'US', 'u.s.': 'US', 'united states of america': 'US', uk: 'GB', england: 'GB', scotland: 'GB', wales: 'GB',
+      'great britain': 'GB', 'viet nam': 'VN', 'russian federation': 'RU', 'republic of korea': 'KR', korea: 'KR', turkey: 'TR',
+      'türkiye': 'TR', 'czech republic': 'CZ', uae: 'AE', holland: 'NL' }).forEach(([k, v]) => COUNTRIES.set(k, v));
+  }
+
+  function readLocation(raw) {
+    const key = norm(raw.replace(/[,/;()]+/g, ' '));
+    const subdivision = /^([A-Za-z]{2})-[A-Za-z0-9]{1,3}$/.exec(raw.trim()); // ISO 3166-2, e.g. US-NY
+    const parts = raw.split(/[,/;()]+/).map(norm).filter(Boolean);
+    const words = key.split(' ');
+    const cityName = Object.keys(CITIES).find((c) => key === c || key.startsWith(`${c} `));
+    const city = cityName ? CITIES[cityName] : null;
+    const candidates = [subdivision && subdivision[1].toLowerCase(), key, ...parts.slice().reverse(), words[words.length - 1], words[0]];
+    let country = COUNTRIES.get(candidates.find((c) => c && COUNTRIES.has(c))) || null;
+    // "Los Angeles, CA" means California, not Canada.
+    if (city && city[0] === 'US' && /^[a-z]{2}$/.test(words[words.length - 1])) country = 'US';
+    if (!country && city) country = city[0];
+    const countryOnly = COUNTRIES.has(key);
+    return { key, country, countryOnly, coords: city && city[0] === country ? city.slice(1) : null };
+  }
+
+  function km([lat1, lon1], [lat2, lon2]) {
+    const r = Math.PI / 180;
+    const h = Math.sin((lat2 - lat1) * r / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin((lon2 - lon1) * r / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(h));
+  }
+  const farApart = (a, b) =>
+    (a.country && b.country && a.country !== b.country) || Boolean(a.coords && b.coords && km(a.coords, b.coords) >= TRAVEL_KM);
+  const samePlace = (a, b) =>
+    a.key === b.key || Boolean(a.country && a.country === b.country && (a.countryOnly || b.countryOnly));
+
+  /* ---------- Line parsing ---------- */
+
+  function splitDelimited(line, delimiter) {
+    const out = [];
+    let field = '', quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (quoted) {
+        if (c === '"' && line[i + 1] === '"') { field += '"'; i++; }
+        else if (c === '"') quoted = false;
+        else field += c;
+      } else if (c === '"' && !field.trim()) { quoted = true; field = ''; }
+      else if (c === delimiter) { out.push(field.trim()); field = ''; }
+      else field += c;
+    }
+    out.push(field.trim());
+    return out;
+  }
+
+  // Space-separated lines: anchor on the timestamp, IP and status, because locations may contain spaces.
+  function splitSpaces(line) {
+    const ts = /^\[?\d{4}[-/]\d{2}[-/]\d{2}[T ]\d{2}:\d{2}(:\d{2}([.,]\d+)?)?(\s?(Z|UTC|GMT|[+-]\d{2}:?\d{2}))?\]?(?=\s|$)/i.exec(line);
+    const words = (ts ? line.slice(ts[0].length) : line).trim().split(/\s+/);
+    const ip = words.findIndex(looksIp);
+    const user = ip >= 0 ? words.slice(0, ip).join(' ') : words[0];
+    const rest = words.slice(ip >= 0 ? ip + 1 : 1);
+    let at = rest.findIndex(isStatus);
+    if (at < 0) at = Math.min(1, rest.length);
+    const place = rest.slice(0, at);
+    if (place.length > 1 && LOGIN.test(norm(place[place.length - 1]))) place.pop(); // "... US login failed"
+    const extras = rest.slice(at + 1);
+    const tags = extras.slice(1).filter((w) => /^\w+=|^\[maint\]$/i.test(w));
+    const note = extras.slice(1).filter((w) => !tags.includes(w)).join(' ');
+    return [ts ? ts[0] : '', user, ip >= 0 ? words[ip] : '', place.join(' '), rest[at] || '', ...extras.slice(0, 1), ...tags, ...(note ? [note] : [])];
+  }
+
+  // Re-inserts blanks for columns that were left out entirely, so values are never read as the wrong field.
+  function align(fields) {
+    const f = fields.slice();
+    if (/^\d{4}[-/]\d{2}[-/]\d{2}$/.test(f[0]) && /^\d{2}:\d{2}/.test(f[1] || '')) f.splice(0, 2, `${f[0]} ${f[1]}`);
+    const ip = f.findIndex(looksIp);
+    if (ip === 0) f.unshift('', '');
+    else if (ip === 1) { if (looksTime(f[0])) f.splice(1, 0, ''); else f.unshift(''); }
+    else if (ip !== 2) {
+      if (isStatus(f[2]) && !isStatus(f[3])) { if (looksTime(f[0])) f.splice(2, 0, '', ''); else f.unshift(''); }
+      if (!isBlank(f[2]) && isStatus(f[3]) && !isStatus(f[4])) f.splice(2, 0, '');
+    }
+    if (isStatus(f[3]) && !isStatus(f[4])) f.splice(3, 0, '');
+    // Unquoted "City, CC" splits into two columns; join it back together.
+    if (!isStatus(f[4]) && isStatus(f[5]) && COUNTRIES.has(norm(f[4]))) f.splice(3, 2, `${f[3]}, ${f[4]}`);
+    return f;
+  }
+
+  function parseLine(line, lineNo) {
+    const delimiter = [',', '|', '\t']
+      .filter((d) => line.split(d).length > 2)
+      .sort((a, b) => line.indexOf(a) - line.indexOf(b))[0];
+    const raw = delimiter ? splitDelimited(line, delimiter) : splitSpaces(line.trim());
+    const f = align(raw);
+    const clean = (i) => (isBlank(f[i]) ? '' : f[i].trim());
+    const e = { lineNo, line: line.trim(), timestamp: clean(0), user: clean(1), ip: clean(2), location: clean(3), status: clean(4), action: '', role: '', note: '', maint: false, newLocation: false };
+
+    const notes = [];
+    f.slice(5).filter((x) => !isBlank(x)).forEach((x, i) => {
+      const kv = /^(\w+)\s*=\s*(.*)$/.exec(x);
+      const key = kv ? kv[1].toLowerCase() : '';
+      const yes = kv ? /^(true|yes|1)$/i.test(kv[2]) : false;
+      if (key === 'maintenance_window') e.maint = e.maint || yes;
+      else if (key === 'new_location') e.newLocation = e.newLocation || yes;
+      else if (key === 'action') e.action = kv[2];
+      else if (key === 'role') e.role = kv[2];
+      else if (key === 'note') notes.push(kv[2]);
+      else if (/^\[maint\]$/i.test(x)) e.maint = true;
+      else if (!e.role && ROLE.test(norm(x))) e.role = x;
+      else if (i === 0) e.action = x;
+      else notes.push(x);
+      if (/^\[maint\]\s|\s\[maint\]$/i.test(x)) e.maint = true;
+    });
+    if (/^\[maint\]\s|\s\[maint\]$/i.test(e.action)) e.action = e.action.replace(/\[maint\]/i, '').trim();
+    e.note = notes.join('; ');
+
+    e.time = parseTime(e.timestamp);
+    e.missing = [];
+    e.invalid = [];
+    [['timestamp', e.timestamp, e.time !== null], ['user_id', e.user, true], ['ip_address', e.ip, isIp(e.ip)], ['location', e.location, true], ['status', e.status, true]]
+      .forEach(([name, value, valid]) => { if (!value) e.missing.push(name); else if (!valid) e.invalid.push(name); });
+    e.complete = !e.missing.length && !e.invalid.length;
+
+    const signals = [e.time !== null, isIp(e.ip), isStatus(e.status)].filter(Boolean).length;
+    e.recognized = signals >= 2 || (signals === 1 && Boolean(delimiter) && raw.length >= 4);
+    if (!e.recognized) { // do not present fragments of free text as if they were real fields
+      Object.assign(e, { timestamp: '', user: '', ip: '', location: '', status: '', action: '', role: '', note: '', complete: false, invalid: [],
+        missing: ['timestamp', 'user_id', 'ip_address', 'location', 'status'] });
+    }
+    return e;
+  }
+
+  /* ---------- Rules engine ---------- */
+
+  function describe(e) { // what kind of event is this, in playbook terms?
+    const action = norm(e.action);
+    const failed = FAILURE.has(norm(e.status));
+    const ok = SUCCESS.has(norm(e.status));
+    e.privilege = PRIVILEGE.test(action) || PRIVILEGE.test(norm(e.status));
+    const login = !e.privilege && (!action || LOGIN.test(action));
+    e.failedLogin = login && failed;
+    e.goodLogin = login && ok;
+    e.admin = e.privilege || (ok && (ADMIN_ACTION.test(action) || (login && ADMIN_ROLE.test(norm(e.role)))));
+    const t = new Date(e.time);
+    e.inWindow = t.getUTCDay() === MAINT.day && t.getUTCHours() >= MAINT.startHour && t.getUTCHours() < MAINT.endHour;
+    e.place = readLocation(e.location);
+  }
+
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+  function assess(events) {
+    const users = new Map();
+    events.filter((e) => e.complete).forEach((e) => {
+      describe(e);
+      const id = e.user.toLowerCase();
+      if (!users.has(id)) users.set(id, { failures: [], logins: [] });
+      if (e.failedLogin) users.get(id).failures.push(e);
+      if (e.goodLogin) users.get(id).logins.push(e);
+    });
+    for (const u of users.values()) u.logins.sort((a, b) => a.time - b.time); // stable: ties keep input order
+
+    const rate = (e) => {
+      if (!e.complete) {
+        const parts = [];
+        if (e.missing.length) parts.push(`missing required ${e.missing.length === 1 ? 'field' : 'fields'}: ${e.missing.join(', ')}`);
+        if (e.invalid.length) parts.push(`unreadable value in: ${e.invalid.join(', ')}`);
+        const text = parts.join('; ');
+        return ['R1', `${text[0].toUpperCase()}${text.slice(1)}.`];
+      }
+      const { failures, logins } = users.get(e.user.toLowerCase());
+
+      if (e.failedLogin && failures.length >= FAIL_THRESHOLD)
+        return ['H1', `${failures.length} failed logins for this user meet the ${FAIL_THRESHOLD}-failure threshold for a potential brute-force attack.`];
+
+      if (e.goodLogin) {
+        const other = logins.find((o) => o !== e && Math.abs(o.time - e.time) <= TRAVEL_MINUTES * 60000 && farApart(o.place, e.place));
+        if (other) {
+          const minutes = Math.round(Math.abs(other.time - e.time) / 60000);
+          return ['H2', `Successful logins from ${e.location} and ${other.location} only ${plural(minutes, 'minute')} apart indicate impossible travel and potential account compromise.`];
+        }
+      }
+
+      const maintenance = e.inWindow || e.maint;
+      if (e.privilege && !maintenance)
+        return ['H3', 'A privilege or role change was recorded outside the maintenance window, with no maintenance tag.'];
+
+      if (e.failedLogin)
+        return ['M1', `${plural(failures.length, 'failed login')} for this user, below the ${FAIL_THRESHOLD}-failure brute-force threshold.`];
+
+      if (e.goodLogin && failures.filter((x) => x.time <= e.time).length >= FAIL_THRESHOLD)
+        return ['R2', FALLBACK, `Check for a successful brute-force: this login follows ${FAIL_THRESHOLD} or more failures for the same user.`];
+
+      if (e.goodLogin && e.newLocation)
+        return ['M2', `The log source tagged ${e.location} as a new location for this user, without impossible travel timing.`];
+      if (e.goodLogin && !samePlace(e.place, logins[0].place))
+        return ['M2', `Login from ${e.location} differs from this user's usual location (${logins[0].location}), without impossible travel timing.`];
+
+      if (e.admin && maintenance)
+        return ['L1', `Administrative action occurred within the known maintenance window (${e.inWindow ? 'Sunday 02:00–04:00 UTC' : 'tagged in the log'}).`];
+      if (e.goodLogin)
+        return ['L2', 'Routine successful login with no conflicting activity for this user in the pasted logs.'];
+
+      return ['R2', FALLBACK];
+    };
+
+    return events.map((e) => {
+      const [rule, justification, action] = rate(e);
+      return { ...e, rule, justification, severity: PLAYBOOK[rule].severity, next: action || PLAYBOOK[rule].action };
+    }).sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity) || a.lineNo - b.lineNo);
+  }
+
+  /* ---------- Input validation ---------- */
+
+  const FORMAT_HELP = 'Expected one event per line: timestamp, user_id, ip_address, location, status[, action].';
+
+  function analyze(text) {
+    if (!text.trim()) return { error: 'There is nothing to analyze yet. Please paste your sign-in or access log data above, then select Analyze Logs.' };
+    const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)
+      .map((line, i) => ({ line, lineNo: i + 1 })).filter((x) => x.line.trim());
+    if (lines.length > MAX_LINES) return { error: `This batch has ${lines.length} lines and the limit is ${MAX_LINES}. Please split it into smaller batches.` };
+
+    const header = lines[0].line.toLowerCase().split(/[,|\t\s"]+/).filter(Boolean);
+    if (header.includes('timestamp') && header.some((h) => /^user(_?id|name)?$/.test(h))) {
+      const order = [/^timestamp$/, /^user/, /^ip/, /^location$/, /^status$/];
+      if (!order.every((re, i) => re.test(header[i] || ''))) return { error: `The header row lists columns in a different order. ${FORMAT_HELP}` };
+      lines.shift();
+    }
+    const events = lines.map((x) => parseLine(x.line, x.lineNo));
+    if (!events.some((e) => e.recognized)) return { error: `No recognizable log lines were found, so no assessment was made. ${FORMAT_HELP}` };
+    return { report: assess(events) };
+  }
+
+  /* ---------- Rendering: log data only ever reaches the page through textContent ---------- */
+
+  const $ = (id) => document.getElementById(id);
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  const tone = (severity) => (severity === 'Needs Review' ? 'Review' : severity);
+  const eventName = (e) => (e.recognized ? [e.status, e.action].filter(Boolean).join(' · ') || 'Missing' : 'Unrecognized line');
+  const detail = (e) => (e.recognized ? [e.role && `Role: ${e.role}`, e.note && `Note: ${e.note}`].filter(Boolean).join(' · ') : e.line);
+  const shown = (e, value, name) => (value ? (e.invalid.includes(name) ? `${value} (invalid)` : value) : 'Missing');
+
+  let report = [];
+  let filter = null;
+
+  const sev = (severity) => {
+    const label = el('span', `sev ${tone(severity)}`);
+    label.append(el('i', 'dot'), severity);
+    return label;
+  };
+
+  function renderCards() {
+    const cards = [null, ...SEVERITIES].map((s) => {
+      const card = el('button', `metric ${s ? tone(s) : ''}`);
+      card.type = 'button';
+      card.setAttribute('aria-pressed', String(filter === s));
+      const count = s ? report.filter((e) => e.severity === s).length : report.length;
+      const name = el('span', 'name');
+      if (s) name.append(el('i', `dot ${tone(s)}`));
+      name.append(s || 'Events');
+      card.append(el('span', 'count', count), name);
+      card.addEventListener('click', () => {
+        filter = filter === s ? null : s;
+        renderCards();
+        renderRows();
+        $('cards').children[[null, ...SEVERITIES].indexOf(s)].focus();
+      });
+      return card;
+    });
+    $('cards').replaceChildren(...cards);
+  }
+
+  function renderRows() {
+    const visible = filter ? report.filter((e) => e.severity === filter) : report;
+    $('showing').textContent = `${filter ? `${filter} only` : 'All severities'}: ${visible.length} of ${plural(report.length, 'event')}. Select a metric to filter.`;
+    $('rows').replaceChildren(...visible.map((e) => {
+      const row = el('tr');
+      const cell = (label, className, ...nodes) => {
+        const td = el('td', className);
+        if (label) td.dataset.label = label;
+        td.append(...nodes);
+        row.append(td);
+      };
+      const value = (v, name) => el('span', !v ? 'missing' : e.invalid.includes(name) ? 'invalid' : '', shown(e, v, name));
+      cell('', '', sev(e.severity));
+      cell('Time', 'm', value(e.timestamp, 'timestamp'));
+      cell('User', 'm', el('span', e.user ? '' : 'missing', e.user || 'Missing'),
+        el('span', 'sub', eventName(e)), ...(detail(e) ? [el('span', 'sub', detail(e))] : []), el('span', 'sub mono', `line ${e.lineNo}`));
+      cell('IP', 'm', value(e.ip, 'ip_address'));
+      cell('Location', 'm', value(e.location, 'location'));
+      cell('Justification', '', e.justification, el('span', 'sub mono', `${e.rule} ${PLAYBOOK[e.rule].title}`));
+      cell('Recommended action', '', e.next);
+      return row;
+    }));
+  }
+
+  function renderPlaybook() {
+    const head = el('li', 'head');
+    ['Severity', 'Rule', 'Condition', 'Action'].forEach((t) => head.append(el('span', '', t)));
+    $('rules').replaceChildren(head, ...Object.entries(PLAYBOOK).map(([id, r]) => {
+      const li = el('li');
+      const rule = el('span');
+      rule.append(el('span', 'id', `${id} `), r.title);
+      li.append(sev(r.severity), rule, el('span', '', r.when), el('span', 'muted', r.action));
+      return li;
+    }));
+  }
+
+  /* ---------- CSV export ---------- */
+
+  // A leading = + - @ (even after whitespace) could run as a formula in a spreadsheet, so prefix it with an apostrophe.
+  function csvCell(value) {
+    const s = String(value);
+    return `"${(/^\s*[=+\-@]|^[\t\r\n]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+  }
+  function toCsv(events) {
+    const head = ['Severity', 'Rule', 'Log Line', 'User', 'Event', 'Details', 'Timestamp', 'IP Address', 'Location', 'Justification', 'Recommended Next Action'];
+    const body = events.map((e) => [e.severity, e.rule, e.lineNo, e.user || 'Missing', eventName(e), detail(e),
+      shown(e, e.timestamp, 'timestamp'), shown(e, e.ip, 'ip_address'), shown(e, e.location, 'location'), e.justification, e.next]);
+    return [head, ...body].map((r) => r.map(csvCell).join(',')).join('\r\n');
+  }
+
+  /* ---------- Controls ---------- */
+
+  function reset(message) {
+    report = [];
+    filter = null;
+    $('rows').replaceChildren();
+    $('cards').replaceChildren();
+    $('results').hidden = true;
+    $('warning').textContent = message || '';
+    $('warning').hidden = !message;
+  }
+
+  $('analyze').addEventListener('click', () => {
+    const result = analyze($('logs').value);
+    reset(result.error);
+    if (result.error) return $('logs').focus();
+    report = result.report;
+    renderCards();
+    renderRows();
+    $('results').hidden = false;
+    $('results').focus({ preventScroll: true });
+    $('results').scrollIntoView({ block: 'start' });
+  });
+
+  $('clear').addEventListener('click', () => {
+    $('logs').value = '';
+    reset();
+    $('logs').focus();
+  });
+
+  $('export').addEventListener('click', () => { // always the full report, whatever the filter
+    const url = URL.createObjectURL(new Blob(['\uFEFF', toCsv(report)], { type: 'text/csv;charset=utf-8' }));
+    const link = el('a');
+    link.href = url;
+    link.download = 'threat-assessment-report.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  $('toggle-rules').addEventListener('click', () => {
+    const open = $('playbook').hidden;
+    $('playbook').hidden = !open;
+    $('toggle-rules').setAttribute('aria-expanded', String(open));
+  });
+
+  $('logs').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      $('analyze').click();
+    }
+  });
+
+  renderPlaybook();
+})();
+</script>
+</body>
+</html>
