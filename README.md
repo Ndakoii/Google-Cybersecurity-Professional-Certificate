@@ -6,6 +6,8 @@
 
 A structured technical portfolio showcasing hands-on security audits, network traffic investigations, Linux/SQL administration labs, vulnerability assessments, incident response documentation, and Python security automation developed throughout the **Google Cybersecurity Professional Certificate** (9-Course Specialization).
 
+> **Live demo:** [Threat Assessment App](https://ndakoii.github.io/Google-Cybersecurity-Professional-Certificate/07-cybersecurity-job-preparation/ai-app-deployment/threat-assessment-app/) — a client-side log triage tool built in this portfolio (no backend, synthetic data only). Test logs: [sample-logs.txt](./07-cybersecurity-job-preparation/ai-app-deployment/threat-assessment-app/sample-logs.txt).
+
 ---
 
 ## 🛠️ Core Competencies & Technical Stack
