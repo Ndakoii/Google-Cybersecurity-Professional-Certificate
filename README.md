@@ -2,11 +2,23 @@
 
 [![Google Cybersecurity](https://img.shields.io/badge/Google-Cybersecurity%20Professional%20Certificate-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://www.coursera.org/professional-certificates/google-cybersecurity)
 ![NIST CSF](https://img.shields.io/badge/Framework-NIST%20CSF-0A2540?style=for-the-badge)
-![Status](https://img.shields.io/badge/Status-In%20Progress-F59E0B?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Completed-22C55E?style=for-the-badge)
 
 A structured technical portfolio showcasing hands-on security audits, network traffic investigations, Linux/SQL administration labs, vulnerability assessments, incident response documentation, and Python security automation developed throughout the **Google Cybersecurity Professional Certificate** (9-Course Specialization).
 
 > **Live demo:** [Threat Assessment App](https://ndakoii.github.io/Google-Cybersecurity-Professional-Certificate/07-cybersecurity-job-preparation/ai-app-deployment/threat-assessment-app/) — a client-side log triage tool built in this portfolio (no backend, synthetic data only). Test logs: [sample-logs.txt](./07-cybersecurity-job-preparation/ai-app-deployment/threat-assessment-app/sample-logs.txt).
+
+---
+
+## 🎓 Verified Credential
+
+<p align="center">
+  <a href="https://www.coursera.org/account/accomplishments/specialization/LJSOR86U7EI6" target="_blank">
+    <img src="./assets/google-cybersecurity-certificate.jpg" alt="Google Cybersecurity Professional Certificate" width="650" />
+  </a>
+  <br />
+  <sub>Google Cybersecurity Professional Certificate · Issued via Coursera · <a href="https://www.coursera.org/account/accomplishments/specialization/LJSOR86U7EI6" target="_blank">Verify credential</a></sub>
+</p>
 
 ---
 
@@ -95,6 +107,8 @@ A structured technical portfolio showcasing hands-on security audits, network tr
 ```text
 Google-Cybersecurity-Professional-Certificate/
 ├── README.md
+├── assets/
+│   └── google-cybersecurity-certificate.jpg
 ├── 01-security-audits/
 │   └── botium-toys-audit.md
 ├── 02-network-analysis/
