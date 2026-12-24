@@ -183,6 +183,7 @@ Google-Cybersecurity-Professional-Certificate/
     │   └── threat-assessment-app/
     │       ├── index.html
     │       ├── sample-logs.txt
+    │       ├── assets/
     │       └── tests/engine.test.mjs
     ├── ai-phishing-malware-guide-lab.md
     └── explore-cybersecurity-organizations-lab.md

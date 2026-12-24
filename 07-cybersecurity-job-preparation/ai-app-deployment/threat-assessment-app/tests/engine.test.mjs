@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const html = read('index.html');
@@ -109,8 +109,10 @@ test('The built-in sample is identical to sample-logs.txt', () => {
   assert.equal(sample, read('sample-logs.txt').trim());
 });
 
-test('The page loads nothing from the network', () => {
-  assert.match(html, /default-src 'none'/);
+test('The page loads only its own photos', () => {
+  assert.match(html, /default-src 'none'; [^"]*img-src 'self';/);
+  assert.doesNotMatch(html, /connect-src/);
+  for (const [, file] of html.matchAll(/url\((assets\/[^)]+)\)/g)) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} is missing`);
   assert.doesNotMatch(html, /(?:src|href)="https?:|url\(["']?https?:|@import/);
 });
 
