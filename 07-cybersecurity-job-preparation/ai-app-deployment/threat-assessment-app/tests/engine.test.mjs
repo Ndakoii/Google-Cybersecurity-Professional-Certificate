@@ -27,6 +27,10 @@ test('CSP hash matches the inline script', () => {
   assert.ok(html.includes(`script-src 'sha256-${hash}'`), `Browsers will block the script. Set the CSP hash to sha256-${hash}`);
 });
 
+test('The whole page script parses, not only the engine', () => {
+  assert.doesNotThrow(() => new Function(script));
+});
+
 test('H1: three failures inside 10 minutes, boundary included', () => {
   assert.deepEqual(rules(line(at(0), 'amy'), line(at(5), 'amy'), line(at(10), 'amy')), ['H1', 'H1', 'H1']);
 });
