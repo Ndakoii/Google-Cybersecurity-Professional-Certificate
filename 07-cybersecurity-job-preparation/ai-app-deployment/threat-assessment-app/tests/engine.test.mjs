@@ -100,6 +100,16 @@ test('The largest allowed batch is analyzed quickly', () => {
   assert.ok(performance.now() - start < 5000);
 });
 
+test('The built-in sample is identical to sample-logs.txt', () => {
+  const sample = new Function(`return ${/const SAMPLE = (`[^`]*`);/.exec(script)[1]};`)();
+  assert.equal(sample, read('sample-logs.txt').trim());
+});
+
+test('The page loads nothing from the network', () => {
+  assert.match(html, /default-src 'none'/);
+  assert.doesNotMatch(html, /(?:src|href)="https?:|url\(["']?https?:|@import/);
+});
+
 test('Sample logs keep their expected ratings', () => {
   const counts = {};
   report(read('sample-logs.txt')).forEach((e) => { counts[e.severity] = (counts[e.severity] || 0) + 1; });

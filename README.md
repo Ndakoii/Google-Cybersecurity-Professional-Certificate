@@ -182,7 +182,8 @@ Google-Cybersecurity-Professional-Certificate/
     │   ├── 03-shareable-app-lab.md
     │   └── threat-assessment-app/
     │       ├── index.html
-    │       └── sample-logs.txt
+    │       ├── sample-logs.txt
+    │       └── tests/engine.test.mjs
     ├── ai-phishing-malware-guide-lab.md
     └── explore-cybersecurity-organizations-lab.md
 ```
