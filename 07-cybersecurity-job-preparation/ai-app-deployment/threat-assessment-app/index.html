@@ -9,7 +9,7 @@
   - The script runs only if it matches this hash, so an injected script tag or onerror handler cannot execute.
   - If you edit the script below, update the hash: the browser console prints the new value when it blocks the old one.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X29sxfj4ymxZENPNeCEt8sZ2CfAlT7O1mPTL9o7Irw0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Pw9H5n4M0I9/+erjLEPivrrb1hp5tuD1f0ES/cgnMBI='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Client-side triage of sign-in and access logs against a built-in escalation playbook.">
 <title>Threat Assessment App</title>
@@ -378,6 +378,9 @@
   /* ---------- Playbook: single source of truth for ratings, actions and the reference panel ---------- */
 
   const FAIL_THRESHOLD = 3;
+  const FAIL_MINUTES = 10; // failures only count together when they fall inside this window
+  const SPRAY_USERS = 5;
+  const FOLLOW_UP_HOURS = 24; // how long after an attack a successful login stays suspicious
   const TRAVEL_MINUTES = 120;
   const TRAVEL_KM = 1000;
   const MAINT = { day: 0, startHour: 2, endHour: 4 }; // Sunday 02:00-04:00 UTC
@@ -388,22 +391,25 @@
 
   const PLAYBOOK = {
     H1: { severity: 'High', title: 'Repeated failed logins',
-      when: `${FAIL_THRESHOLD} or more failed logins for the same user: potential brute-force attack.`,
+      when: `${FAIL_THRESHOLD} or more failed logins for the same user within ${FAIL_MINUTES} minutes: potential brute-force attack.`,
       action: 'Review the account immediately, apply a temporary lock and MFA check, and escalate to Tier 2.' },
     H2: { severity: 'High', title: 'Impossible travel',
       when: `Successful logins for the same user within 2 hours from different countries, or from recognized major cities at least ${TRAVEL_KM} km apart: potential account compromise.`,
       action: 'Force session revocation and verify the activity with the user.' },
     H3: { severity: 'High', title: 'Unauthorized privilege change',
-      when: 'Privilege escalation or role change (attempted or completed) outside the maintenance window.',
+      when: 'Privilege escalation or role change (attempted or completed) outside the scheduled maintenance window. A maintenance tag in the log does not lower this rating.',
       action: 'Escalate to incident response immediately and confirm whether the change was authorized.' },
+    H4: { severity: 'High', title: 'Password spraying',
+      when: `Failed logins for ${SPRAY_USERS} or more different users from the same IP address within ${FAIL_MINUTES} minutes.`,
+      action: 'Block or rate-limit the source IP, check it for any successful login, and escalate to Tier 2.' },
     M1: { severity: 'Medium', title: 'Occasional failed login',
-      when: `1 to ${FAIL_THRESHOLD - 1} failed logins for the same user.`,
+      when: `Failed login that is not part of a burst: fewer than ${FAIL_THRESHOLD} for the same user within ${FAIL_MINUTES} minutes.`,
       action: 'Monitor the account and verify with the user if it recurs.' },
     M2: { severity: 'Medium', title: 'Unusual or new location',
       when: 'Successful login from a location other than the user\'s usual one, or tagged new_location=true, without impossible travel timing.',
       action: 'Monitor the account and verify the location with the user if it recurs.' },
     L1: { severity: 'Low', title: 'Maintenance window activity',
-      when: 'Administrative action on Sunday from 02:00 up to 04:00 UTC, or tagged maintenance_window=true or [MAINT].',
+      when: 'Administrative action on Sunday from 02:00 up to 04:00 UTC, judged by the event time. Tags in the log are not accepted as proof.',
       action: 'No escalation required; continue standard logging.' },
     L2: { severity: 'Low', title: 'Routine login',
       when: 'Successful login that matches the user\'s normal pattern.',
@@ -412,7 +418,7 @@
       when: 'Timestamp, user ID, IP address, location or status is absent or invalid. Never rated High automatically.',
       action: 'Recover the missing data from the source system, then analyze the event again.' },
     R2: { severity: 'Needs Review', title: 'Outside playbook scope',
-      when: `No rule above matches, including a successful login that follows ${FAIL_THRESHOLD} or more failures. Reported as "${FALLBACK}".`,
+      when: `No rule above matches, including a successful login within ${FOLLOW_UP_HOURS} hours after a brute-force burst on the same user or password spraying from the same IP. Reported as "${FALLBACK}".`,
       action: 'Have an analyst review this event manually.' }
   };
 
@@ -634,16 +640,44 @@
 
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+  // Slides a time window over the events and stores on each one the highest number of
+  // distinct keys seen in any window that contains it.
+  function markWindows(events, field, keyOf) {
+    const list = events.slice().sort((a, b) => a.time - b.time);
+    const seen = new Map();
+    let end = 0;
+    list.forEach((first, start) => {
+      while (end < list.length && list[end].time - first.time <= FAIL_MINUTES * 60000) {
+        const key = keyOf(list[end++]);
+        seen.set(key, (seen.get(key) || 0) + 1);
+      }
+      for (let i = start; i < end; i++) list[i][field] = Math.max(list[i][field] || 0, seen.size);
+      const key = keyOf(first);
+      if (seen.get(key) === 1) seen.delete(key); else seen.set(key, seen.get(key) - 1);
+    });
+  }
+
   function assess(events) {
     const users = new Map();
+    const sources = new Map(); // failed logins by IP address
     events.filter((e) => e.complete).forEach((e) => {
       describe(e);
       const id = e.user.toLowerCase();
       if (!users.has(id)) users.set(id, { failures: [], logins: [] });
-      if (e.failedLogin) users.get(id).failures.push(e);
+      if (e.failedLogin) {
+        users.get(id).failures.push(e);
+        const ip = e.ip.toLowerCase();
+        if (!sources.has(ip)) sources.set(ip, []);
+        sources.get(ip).push(e);
+      }
       if (e.goodLogin) users.get(id).logins.push(e);
     });
     for (const u of users.values()) u.logins.sort((a, b) => a.time - b.time); // stable: ties keep input order
+    for (const u of users.values()) markWindows(u.failures, 'burst', (e) => e.lineNo);
+    for (const list of sources.values()) markWindows(list, 'sprayed', (e) => e.user.toLowerCase());
+    const isBurst = (e) => e.burst >= FAIL_THRESHOLD;
+    const isSpray = (e) => e.sprayed >= SPRAY_USERS;
+    const recentlyBefore = (e) => (x) => x.time <= e.time && e.time - x.time <= FOLLOW_UP_HOURS * 3600000;
 
     const rate = (e) => {
       if (!e.complete) {
@@ -655,8 +689,10 @@
       }
       const { failures, logins } = users.get(e.user.toLowerCase());
 
-      if (e.failedLogin && failures.length >= FAIL_THRESHOLD)
-        return ['H1', `${failures.length} failed logins for this user meet the ${FAIL_THRESHOLD}-failure threshold for a potential brute-force attack.`];
+      if (e.failedLogin && isSpray(e))
+        return ['H4', `${e.sprayed} different users had failed logins from ${e.ip} within ${FAIL_MINUTES} minutes, which indicates password spraying.`];
+      if (e.failedLogin && isBurst(e))
+        return ['H1', `${e.burst} failed logins for this user within ${FAIL_MINUTES} minutes meet the ${FAIL_THRESHOLD}-failure threshold for a potential brute-force attack.`];
 
       if (e.goodLogin) {
         const other = logins.find((o) => o !== e && Math.abs(o.time - e.time) <= TRAVEL_MINUTES * 60000 && farApart(o.place, e.place));
@@ -666,23 +702,27 @@
         }
       }
 
-      const maintenance = e.inWindow || e.maint;
-      if (e.privilege && !maintenance)
-        return ['H3', 'A privilege or role change was recorded outside the maintenance window, with no maintenance tag.'];
+      if (e.privilege && !e.inWindow)
+        return e.maint
+          ? ['H3', 'A privilege or role change was recorded outside the scheduled maintenance window. The log line carries a maintenance tag, but a tag alone is not proof of authorization.',
+            'Escalate to incident response and check the maintenance tag against an approved change ticket.']
+          : ['H3', 'A privilege or role change was recorded outside the scheduled maintenance window.'];
 
       if (e.failedLogin)
-        return ['M1', `${plural(failures.length, 'failed login')} for this user, below the ${FAIL_THRESHOLD}-failure brute-force threshold.`];
+        return ['M1', `${plural(failures.length, 'failed login')} for this user in the pasted logs, never ${FAIL_THRESHOLD} or more within ${FAIL_MINUTES} minutes.`];
 
-      if (e.goodLogin && failures.filter((x) => x.time <= e.time).length >= FAIL_THRESHOLD)
-        return ['R2', FALLBACK, `Check for a successful brute-force: this login follows ${FAIL_THRESHOLD} or more failures for the same user.`];
+      if (e.goodLogin && failures.filter(isBurst).some(recentlyBefore(e)))
+        return ['R2', FALLBACK, `Check for a successful brute-force: this login follows a burst of ${FAIL_THRESHOLD} or more failures for the same user.`];
+      if (e.goodLogin && (sources.get(e.ip.toLowerCase()) || []).filter(isSpray).some(recentlyBefore(e)))
+        return ['R2', FALLBACK, `Check for a compromised account: this login came from ${e.ip}, which was password spraying shortly before.`];
 
       if (e.goodLogin && e.newLocation)
         return ['M2', `The log source tagged ${e.location} as a new location for this user, without impossible travel timing.`];
       if (e.goodLogin && !samePlace(e.place, logins[0].place))
         return ['M2', `Login from ${e.location} differs from this user's usual location (${logins[0].location}), without impossible travel timing.`];
 
-      if (e.admin && maintenance)
-        return ['L1', `Administrative action occurred within the known maintenance window (${e.inWindow ? 'Sunday 02:00–04:00 UTC' : 'tagged in the log'}).`];
+      if (e.admin && e.inWindow)
+        return ['L1', 'Administrative action occurred within the known maintenance window (Sunday 02:00–04:00 UTC).'];
       if (e.goodLogin)
         return ['L2', 'Routine successful login with no conflicting activity for this user in the pasted logs.'];
 

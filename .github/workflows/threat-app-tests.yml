@@ -1,0 +1,25 @@
+name: Threat Assessment App tests
+
+on:
+  push:
+    paths:
+      - '07-cybersecurity-job-preparation/ai-app-deployment/threat-assessment-app/**'
+      - '.github/workflows/threat-app-tests.yml'
+  pull_request:
+    paths:
+      - '07-cybersecurity-job-preparation/ai-app-deployment/threat-assessment-app/**'
+      - '.github/workflows/threat-app-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node --test tests/engine.test.mjs
+        working-directory: 07-cybersecurity-job-preparation/ai-app-deployment/threat-assessment-app

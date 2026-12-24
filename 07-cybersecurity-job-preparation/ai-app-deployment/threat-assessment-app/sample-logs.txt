@@ -19,3 +19,9 @@ timestamp,user_id,ip_address,location,status,action,note
 2026-12-20T02:30:00Z,opsadmin,192.0.2.5,"Dublin, IE",success,role_change,Scheduled access update
 2026-12-18 15:00:00 ewilson 192.0.2.60 Sydney AU success login
 2026-12-18T15:30:00Z,=1+1,192.0.2.61,"Denver, US",success,login,@formula injection test
+2026-12-18T16:00:00Z,aturner,203.0.113.200,"Warsaw, PL",failed,login
+2026-12-18T16:01:00Z,bhall,203.0.113.200,"Warsaw, PL",failed,login
+2026-12-18T16:02:00Z,cyoung,203.0.113.200,"Warsaw, PL",failed,login
+2026-12-18T16:03:00Z,dking,203.0.113.200,"Warsaw, PL",failed,login
+2026-12-18T16:04:00Z,ewright,203.0.113.200,"Warsaw, PL",failed,login
+2026-12-18T16:06:00Z,fscott,203.0.113.200,"Warsaw, PL",success,login
