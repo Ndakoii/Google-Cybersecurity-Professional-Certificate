@@ -9,7 +9,7 @@
   - The script runs only if it matches this hash, so an injected script tag or onerror handler cannot execute.
   - If you edit the script below, update the hash: the browser console prints the new value when it blocks the old one.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2WvxfT1Y4ZM1fKaTpUOnaAjvLpKHl/GKA1uZCZhM8Wg='; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A/dIMuvQbecIN5Eu9WUB70o/o/WNauuAeYXut0Q8E1c='; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Client-side triage of sign-in and access logs against a built-in escalation playbook.">
 <title>Threat Assessment App</title>
@@ -124,20 +124,32 @@
   [data-theme="dark"] .moon { display: none; }
 
   /* Hero */
-  .hero { --s: 0; position: relative; height: 100vh; height: 100svh; min-height: 660px; max-height: 1100px; overflow: hidden; color: #fff; }
+  .hero { --s: 0; --px: 0; --py: 0; position: relative; height: 100vh; height: 100svh; min-height: 660px; max-height: 1100px; overflow: hidden; color: #fff; }
   .sky, .city, .clouds, .fade { position: absolute; inset: 0; }
   .sky { background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 30%, var(--sky3) 56%, var(--sky4) 76%, var(--sky5) 100%); }
-  .sky::after { content: ""; position: absolute; left: 15%; top: 47%; width: clamp(110px, 15vw, 230px); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(180deg, var(--sun) 10%, color-mix(in srgb, var(--sun) 10%, transparent) 95%); opacity: .8; box-shadow: 0 0 110px 20px color-mix(in srgb, var(--sun) 32%, transparent); }
-  .city { inset: auto 0 0; height: 66%; transform: translateY(calc(var(--s) * .32px)); }
+  .sky::after { content: ""; position: absolute; left: 15%; top: 47%; width: clamp(110px, 15vw, 230px); aspect-ratio: 1; border-radius: 50%; transform: translate(calc(var(--px) * -6px), calc(var(--py) * -4px)); background: linear-gradient(180deg, var(--sun) 10%, color-mix(in srgb, var(--sun) 10%, transparent) 95%); opacity: .8; box-shadow: 0 0 110px 20px color-mix(in srgb, var(--sun) 32%, transparent); }
+  .city { inset: auto -1% 0; height: 66%; transform: translate(calc(var(--px) * -12px), calc(var(--s) * .32px)); }
   .city svg { display: block; width: 100%; height: 100%; }
   .far { fill: var(--far); } .mid { fill: var(--mid); } .near { fill: var(--near); }
   .lit { fill: var(--lit); opacity: .8; }
   .lit.dim { opacity: .4; }
-  .clouds { inset: auto -8% -8%; height: 60%; opacity: .82; transform: translateY(calc(var(--s) * -.3px)); pointer-events: none; -webkit-mask: linear-gradient(180deg, transparent, #000 60%); mask: linear-gradient(180deg, transparent, #000 60%); }
+  .clouds { inset: auto -8% -8%; height: 60%; opacity: .82; transform: translate(calc(var(--px) * -26px), calc(var(--s) * -.3px)); pointer-events: none; -webkit-mask: linear-gradient(180deg, transparent, #000 60%); mask: linear-gradient(180deg, transparent, #000 60%); }
   .clouds svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: drift 34s ease-in-out infinite alternate; }
   @keyframes drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
   .cloud-fill { fill: var(--cloud); }
   .fade { inset: auto 0 0; height: 32%; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--page) 45%, transparent) 50%, var(--page) 92%); }
+
+  /* Scanner lens: follows the pointer and shows the raw log behind the scene.
+     Only transforms change while it moves, so nothing is repainted. */
+  .lens { position: absolute; z-index: 2; left: -170px; top: -170px; width: 340px; height: 340px; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .lens.on { opacity: 1; }
+  .lens-glass { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; background: radial-gradient(circle, #1f1429 40%, #35203c); }
+  .lens-view { position: absolute; left: 0; top: 0; overflow: hidden; }
+  .lens-log { position: absolute; inset: calc(var(--bar) + 10px) 0 0 14px; margin: 0; color: #ffe3cd; opacity: .85; font: 12px/1.75 var(--mono); white-space: pre; }
+  .wire use { fill: none; stroke: #ffb870; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+  .wire use:first-child { opacity: .5; }
+  .wire use:nth-child(2) { opacity: .75; }
+  .lens-ring { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; }
 
   .hero-text { position: absolute; inset: calc(var(--bar) + 2.4vh) 0 0; }
   h1 { padding-left: 2.6vw; font: 700 8.6vw/.95 var(--sans); letter-spacing: -.012em; text-transform: uppercase; white-space: nowrap; }
@@ -151,7 +163,7 @@
   .watch { position: absolute; right: var(--side); top: calc(8.6vw + 2vh); display: flex; align-items: center; opacity: calc(1 - var(--s) / 380); }
   .watch-text { width: 350px; padding-right: 22px; text-align: right; text-shadow: 0 1px 14px rgba(60, 34, 50, .55); }
   .watch-text p:first-child { font-size: clamp(25px, 2.6vw, 38px); font-weight: 300; line-height: 1.12; text-wrap: balance; }
-  .watch-text p + p { margin-top: 10px; font-size: 15.5px; font-weight: 500; text-wrap: balance; }
+  .watch-text p + p { min-height: 4.5em; margin-top: 10px; font-size: 15.5px; font-weight: 500; text-wrap: balance; }
   .link { width: 4vw; min-width: 24px; height: 3px; border-radius: 2px; background: #fff; }
   .watch .dial { width: min(27vw, 39vh, 380px); }
 
@@ -163,6 +175,23 @@
   .dial .ev-dot { fill: var(--tone); stroke: var(--dot-edge, var(--card)); stroke-width: .9; transition: opacity .3s; }
   .dial .ev-dot.off { opacity: .14; }
   .watch .dial { --dot-edge: #fff; }
+  .dial { cursor: crosshair; touch-action: pan-y; }
+  .summary .dial { cursor: pointer; }
+  .dial .ev-dot, .dial .halo { transform-box: fill-box; transform-origin: center; }
+  .dial .sweep { transform-origin: 0 0; animation: sweep 12s linear infinite; }
+  .dial .sweep line, .dial .hand { stroke: currentColor; stroke-width: 1; }
+  .dial .hand { transform-origin: 0 0; opacity: 0; }
+  .dial .halo { fill: none; stroke: var(--tone); stroke-width: 1.1; opacity: 0; animation: ping 12s linear infinite; }
+  .watch .dial .halo { stroke: #fff; }
+  .dial.probing .sweep, .dial.probing .halo { visibility: hidden; }
+  .dial.probing .hand { opacity: .9; }
+  .dial .ev-dot.hit { transform: scale(1.75); }
+  @keyframes sweep { to { transform: rotate(360deg); } }
+  @keyframes ping { 0% { opacity: .95; transform: scale(1); } 9% { opacity: 0; transform: scale(3.2); } 100% { opacity: 0; transform: scale(3.2); } }
+  .fresh .ev-dot { animation: pop .5s var(--out) backwards; }
+  .fresh tr.ev { animation: row-in .6s var(--out) backwards; }
+  @keyframes pop { from { opacity: 0; transform: scale(4); } }
+  @keyframes row-in { from { opacity: 0; transform: translateY(14px); } }
 
   .start { position: absolute; z-index: 3; left: 50%; bottom: 15vh; display: grid; grid-template-columns: 1.15fr 1fr 1fr; width: min(880px, 100% - 36px); padding: 9px; transform: translateX(-50%); color: var(--text); background: color-mix(in srgb, var(--card) 95%, transparent); border-radius: 26px; box-shadow: var(--shadow); animation: up 1s .35s var(--out) backwards; }
   @keyframes up { from { opacity: 0; transform: translate(-50%, 30px); } }
@@ -214,7 +243,7 @@
   #results:focus { outline: 0; }
   .summary { display: grid; grid-template-columns: clamp(220px, 23vw, 310px) minmax(0, 1fr); gap: clamp(28px, 5vw, 76px); align-items: center; margin-bottom: 40px; }
   .summary .dial { width: 100%; padding: 6px; }
-  .summary .sub { margin: 8px 0 24px; max-width: 62ch; color: var(--text2); }
+  .summary .sub { min-height: 4.5em; margin: 8px 0 18px; max-width: 62ch; color: var(--text2); }
   .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .tile { display: grid; padding: 8px 12px 14px 0; text-align: left; background: none; border: 0; border-bottom: 3px solid var(--line); transition: border-color .25s; }
   .tile:hover, .tile[aria-pressed="true"] { border-color: var(--tone, var(--text)); }
@@ -338,6 +367,7 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after, ::view-transition-new(root) { animation: none !important; transition: none !important; }
     .city, .clouds { transform: none; }
+    .dial .sweep, .dial .halo { display: none; }
   }
 </style>
 </head>
@@ -356,7 +386,7 @@
 <section class="hero" id="hero">
   <div class="sky"></div>
   <div class="city" aria-hidden="true">
-    <svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice"><path class="far" d="M-20 600V342H1V208H22V238H53V311H95V309H99V283H103V243H105V283H109V309H113V206H157V351H187V333H230V338H271V363H303V370H330V367H361V324H382V329H415V195H451V292H469V304H509V315H540V280H561V351H585V378H596V309H634V357H665V273H687V195H710V219H721V316H754V296H785V318H813V238H853V182H876V275H896V249H912V281H920V370H940V297L960 284V320L1002 299V271H1030V264H1063V289H1096V346H1119V369H1130V239H1173V231H1203V184H1215V204H1221V275H1250V307H1262V334H1268V309H1289V362H1312V329L1340 317V358H1359V219H1367V193H1375V147H1377V193H1386V219H1394V236H1403V210H1412V143H1414V210H1424V236H1433V231H1441V205H1449V160H1451V205H1459V231H1467V302H1498V363L1521 338V326H1565V320H1598V229H1624V600z"/><path class="mid" d="M-20 600V447H34V419L66 406V450H118V444H152V259H198V311H224V419H261V273L285 256V450H313V391H347V395L394 381V376H448V447H484V383H509V469L558 446V360L604 334V384H613V358H621V317H623V358H631V384H640V331H673V457L700 436V267H738V293H773V332H807V354H824V272H875V291H910V372H943V397H959V465L989 450V419H1040V254H1085V449L1115 430V434H1147V429H1173V351H1208V384H1225V410H1262V404H1311V448L1337 435V443H1371V338H1393V384H1403V385H1413V359H1423V321H1425V359H1436V385H1446V313H1473V337H1486V295L1513 277V431L1557 406V331H1587V307H1618V282H1654V600z"/><path class="lit dim" d="M-3 492h4v6h-4zM7 583h4v6h-4zM41 503h4v6h-4zM93 534h4v6h-4zM83 586h4v6h-4zM125 489h4v6h-4zM179 369h4v6h-4zM179 421h4v6h-4zM159 460h4v6h-4zM169 512h4v6h-4zM251 490h4v6h-4zM231 542h4v6h-4zM251 555h4v6h-4zM268 405h4v6h-4zM268 431h4v6h-4zM320 501h4v6h-4zM374 426h4v6h-4zM364 478h4v6h-4zM374 504h4v6h-4zM384 504h4v6h-4zM431 499h4v6h-4zM411 551h4v6h-4zM465 583h4v6h-4zM526 478h4v6h-4zM516 530h4v6h-4zM516 569h4v6h-4zM516 582h4v6h-4zM536 582h4v6h-4zM595 379h4v6h-4zM565 431h4v6h-4zM595 496h4v6h-4zM575 535h4v6h-4zM585 535h4v6h-4zM585 574h4v6h-4zM585 587h4v6h-4zM621 455h4v6h-4zM611 559h4v6h-4zM647 467h4v6h-4zM727 312h4v6h-4zM717 351h4v6h-4zM707 390h4v6h-4zM717 546h4v6h-4zM745 351h4v6h-4zM755 377h4v6h-4zM755 390h4v6h-4zM745 403h4v6h-4zM745 494h4v6h-4zM810 429h4v6h-4zM790 494h4v6h-4zM810 585h4v6h-4zM831 382h4v6h-4zM861 408h4v6h-4zM937 404h4v6h-4zM947 443h4v6h-4zM937 469h4v6h-4zM917 482h4v6h-4zM917 495h4v6h-4zM917 534h4v6h-4zM927 534h4v6h-4zM937 586h4v6h-4zM976 534h4v6h-4zM1047 364h4v6h-4zM1047 390h4v6h-4zM1047 572h4v6h-4zM1102 475h4v6h-4zM1132 531h4v6h-4zM1154 500h4v6h-4zM1180 396h4v6h-4zM1200 487h4v6h-4zM1210 500h4v6h-4zM1200 539h4v6h-4zM1180 578h4v6h-4zM1232 442h4v6h-4zM1232 546h4v6h-4zM1252 559h4v6h-4zM1232 585h4v6h-4zM1328 493h4v6h-4zM1344 475h4v6h-4zM1354 579h4v6h-4zM1378 383h4v6h-4zM1388 409h4v6h-4zM1388 422h4v6h-4zM1410 391h4v6h-4zM1420 404h4v6h-4zM1420 547h4v6h-4zM1473 423h4v6h-4zM1453 514h4v6h-4zM1493 348h4v6h-4zM1520 490h4v6h-4zM1540 490h4v6h-4zM1540 529h4v6h-4zM1530 568h4v6h-4zM1604 534h4v6h-4zM1625 483h4v6h-4zM1635 522h4v6h-4z"/><path class="near" d="M-20 600V380L39 365V388H80V271H114V312H131V421H186V447H247V462H256V436H264V387H266V436H275V462H284V474L325 451V406H370V498H418V425H482V410H522V506H561V507H603V443H613V417H622V347H624V417H634V443H644V432H674V465H688V496L754 486V479H823V449H871V501H933V480H984V434H1040V471H1058V445H1076V404H1078V445H1096V471H1114V471H1167V426H1218V296H1285V400H1303V374H1321V321H1323V374H1341V400H1359V381H1420V417H1475V471L1545 451V301H1594V410H1664V600z"/><path class="lit" d="M-13 423h4v6h-4zM-13 436h4v6h-4zM17 436h4v6h-4zM17 488h4v6h-4zM27 488h4v6h-4zM-13 501h4v6h-4zM17 579h4v6h-4zM46 459h4v6h-4zM56 459h4v6h-4zM56 485h4v6h-4zM97 342h4v6h-4zM107 355h4v6h-4zM107 368h4v6h-4zM107 381h4v6h-4zM107 407h4v6h-4zM97 446h4v6h-4zM117 485h4v6h-4zM87 498h4v6h-4zM97 498h4v6h-4zM107 563h4v6h-4zM138 453h4v6h-4zM168 466h4v6h-4zM158 518h4v6h-4zM168 544h4v6h-4zM168 570h4v6h-4zM203 492h4v6h-4zM203 544h4v6h-4zM193 570h4v6h-4zM274 481h4v6h-4zM274 533h4v6h-4zM264 546h4v6h-4zM274 546h4v6h-4zM274 559h4v6h-4zM291 509h4v6h-4zM311 522h4v6h-4zM311 561h4v6h-4zM291 574h4v6h-4zM342 477h4v6h-4zM332 529h4v6h-4zM332 555h4v6h-4zM352 581h4v6h-4zM435 470h4v6h-4zM445 483h4v6h-4zM455 496h4v6h-4zM425 522h4v6h-4zM489 455h4v6h-4zM489 481h4v6h-4zM489 507h4v6h-4zM509 520h4v6h-4zM489 546h4v6h-4zM509 546h4v6h-4zM529 538h4v6h-4zM549 551h4v6h-4zM539 564h4v6h-4zM568 578h4v6h-4zM620 449h4v6h-4zM630 488h4v6h-4zM630 579h4v6h-4zM661 477h4v6h-4zM651 581h4v6h-4zM745 518h4v6h-4zM745 570h4v6h-4zM761 563h4v6h-4zM801 563h4v6h-4zM811 563h4v6h-4zM860 494h4v6h-4zM830 520h4v6h-4zM840 533h4v6h-4zM878 559h4v6h-4zM918 572h4v6h-4zM898 585h4v6h-4zM950 525h4v6h-4zM950 564h4v6h-4zM960 564h4v6h-4zM960 577h4v6h-4zM1001 466h4v6h-4zM1011 479h4v6h-4zM991 492h4v6h-4zM1031 544h4v6h-4zM1021 557h4v6h-4zM1031 557h4v6h-4zM1001 583h4v6h-4zM1021 583h4v6h-4zM1097 490h4v6h-4zM1057 529h4v6h-4zM1067 529h4v6h-4zM1067 542h4v6h-4zM1077 542h4v6h-4zM1057 568h4v6h-4zM1131 503h4v6h-4zM1141 503h4v6h-4zM1141 529h4v6h-4zM1141 542h4v6h-4zM1131 568h4v6h-4zM1121 581h4v6h-4zM1184 458h4v6h-4zM1174 523h4v6h-4zM1194 575h4v6h-4zM1174 588h4v6h-4zM1255 367h4v6h-4zM1265 367h4v6h-4zM1265 380h4v6h-4zM1275 380h4v6h-4zM1225 445h4v6h-4zM1275 497h4v6h-4zM1265 536h4v6h-4zM1275 536h4v6h-4zM1275 549h4v6h-4zM1255 575h4v6h-4zM1292 406h4v6h-4zM1302 419h4v6h-4zM1332 432h4v6h-4zM1322 445h4v6h-4zM1312 497h4v6h-4zM1322 523h4v6h-4zM1322 549h4v6h-4zM1322 575h4v6h-4zM1396 426h4v6h-4zM1376 504h4v6h-4zM1406 530h4v6h-4zM1366 543h4v6h-4zM1396 569h4v6h-4zM1427 449h4v6h-4zM1437 462h4v6h-4zM1437 501h4v6h-4zM1502 548h4v6h-4zM1522 548h4v6h-4zM1552 346h4v6h-4zM1582 450h4v6h-4zM1582 463h4v6h-4zM1572 476h4v6h-4zM1552 489h4v6h-4zM1562 489h4v6h-4zM1572 515h4v6h-4zM1582 515h4v6h-4zM1552 580h4v6h-4zM1651 442h4v6h-4zM1631 455h4v6h-4zM1641 455h4v6h-4zM1621 520h4v6h-4zM1631 533h4v6h-4zM1641 559h4v6h-4zM1601 585h4v6h-4z"/></svg>
+    <svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice"><defs><path id="c-far" d="M-20 600V342H1V208H22V238H53V311H95V309H99V283H103V243H105V283H109V309H113V206H157V351H187V333H230V338H271V363H303V370H330V367H361V324H382V329H415V195H451V292H469V304H509V315H540V280H561V351H585V378H596V309H634V357H665V273H687V195H710V219H721V316H754V296H785V318H813V238H853V182H876V275H896V249H912V281H920V370H940V297L960 284V320L1002 299V271H1030V264H1063V289H1096V346H1119V369H1130V239H1173V231H1203V184H1215V204H1221V275H1250V307H1262V334H1268V309H1289V362H1312V329L1340 317V358H1359V219H1367V193H1375V147H1377V193H1386V219H1394V236H1403V210H1412V143H1414V210H1424V236H1433V231H1441V205H1449V160H1451V205H1459V231H1467V302H1498V363L1521 338V326H1565V320H1598V229H1624V600z"/><path id="c-mid" d="M-20 600V447H34V419L66 406V450H118V444H152V259H198V311H224V419H261V273L285 256V450H313V391H347V395L394 381V376H448V447H484V383H509V469L558 446V360L604 334V384H613V358H621V317H623V358H631V384H640V331H673V457L700 436V267H738V293H773V332H807V354H824V272H875V291H910V372H943V397H959V465L989 450V419H1040V254H1085V449L1115 430V434H1147V429H1173V351H1208V384H1225V410H1262V404H1311V448L1337 435V443H1371V338H1393V384H1403V385H1413V359H1423V321H1425V359H1436V385H1446V313H1473V337H1486V295L1513 277V431L1557 406V331H1587V307H1618V282H1654V600z"/><path id="c-near" d="M-20 600V380L39 365V388H80V271H114V312H131V421H186V447H247V462H256V436H264V387H266V436H275V462H284V474L325 451V406H370V498H418V425H482V410H522V506H561V507H603V443H613V417H622V347H624V417H634V443H644V432H674V465H688V496L754 486V479H823V449H871V501H933V480H984V434H1040V471H1058V445H1076V404H1078V445H1096V471H1114V471H1167V426H1218V296H1285V400H1303V374H1321V321H1323V374H1341V400H1359V381H1420V417H1475V471L1545 451V301H1594V410H1664V600z"/></defs><use class="far" href="#c-far"/><use class="mid" href="#c-mid"/><path class="lit dim" d="M-3 492h4v6h-4zM7 583h4v6h-4zM41 503h4v6h-4zM93 534h4v6h-4zM83 586h4v6h-4zM125 489h4v6h-4zM179 369h4v6h-4zM179 421h4v6h-4zM159 460h4v6h-4zM169 512h4v6h-4zM251 490h4v6h-4zM231 542h4v6h-4zM251 555h4v6h-4zM268 405h4v6h-4zM268 431h4v6h-4zM320 501h4v6h-4zM374 426h4v6h-4zM364 478h4v6h-4zM374 504h4v6h-4zM384 504h4v6h-4zM431 499h4v6h-4zM411 551h4v6h-4zM465 583h4v6h-4zM526 478h4v6h-4zM516 530h4v6h-4zM516 569h4v6h-4zM516 582h4v6h-4zM536 582h4v6h-4zM595 379h4v6h-4zM565 431h4v6h-4zM595 496h4v6h-4zM575 535h4v6h-4zM585 535h4v6h-4zM585 574h4v6h-4zM585 587h4v6h-4zM621 455h4v6h-4zM611 559h4v6h-4zM647 467h4v6h-4zM727 312h4v6h-4zM717 351h4v6h-4zM707 390h4v6h-4zM717 546h4v6h-4zM745 351h4v6h-4zM755 377h4v6h-4zM755 390h4v6h-4zM745 403h4v6h-4zM745 494h4v6h-4zM810 429h4v6h-4zM790 494h4v6h-4zM810 585h4v6h-4zM831 382h4v6h-4zM861 408h4v6h-4zM937 404h4v6h-4zM947 443h4v6h-4zM937 469h4v6h-4zM917 482h4v6h-4zM917 495h4v6h-4zM917 534h4v6h-4zM927 534h4v6h-4zM937 586h4v6h-4zM976 534h4v6h-4zM1047 364h4v6h-4zM1047 390h4v6h-4zM1047 572h4v6h-4zM1102 475h4v6h-4zM1132 531h4v6h-4zM1154 500h4v6h-4zM1180 396h4v6h-4zM1200 487h4v6h-4zM1210 500h4v6h-4zM1200 539h4v6h-4zM1180 578h4v6h-4zM1232 442h4v6h-4zM1232 546h4v6h-4zM1252 559h4v6h-4zM1232 585h4v6h-4zM1328 493h4v6h-4zM1344 475h4v6h-4zM1354 579h4v6h-4zM1378 383h4v6h-4zM1388 409h4v6h-4zM1388 422h4v6h-4zM1410 391h4v6h-4zM1420 404h4v6h-4zM1420 547h4v6h-4zM1473 423h4v6h-4zM1453 514h4v6h-4zM1493 348h4v6h-4zM1520 490h4v6h-4zM1540 490h4v6h-4zM1540 529h4v6h-4zM1530 568h4v6h-4zM1604 534h4v6h-4zM1625 483h4v6h-4zM1635 522h4v6h-4z"/><use class="near" href="#c-near"/><path class="lit" d="M-13 423h4v6h-4zM-13 436h4v6h-4zM17 436h4v6h-4zM17 488h4v6h-4zM27 488h4v6h-4zM-13 501h4v6h-4zM17 579h4v6h-4zM46 459h4v6h-4zM56 459h4v6h-4zM56 485h4v6h-4zM97 342h4v6h-4zM107 355h4v6h-4zM107 368h4v6h-4zM107 381h4v6h-4zM107 407h4v6h-4zM97 446h4v6h-4zM117 485h4v6h-4zM87 498h4v6h-4zM97 498h4v6h-4zM107 563h4v6h-4zM138 453h4v6h-4zM168 466h4v6h-4zM158 518h4v6h-4zM168 544h4v6h-4zM168 570h4v6h-4zM203 492h4v6h-4zM203 544h4v6h-4zM193 570h4v6h-4zM274 481h4v6h-4zM274 533h4v6h-4zM264 546h4v6h-4zM274 546h4v6h-4zM274 559h4v6h-4zM291 509h4v6h-4zM311 522h4v6h-4zM311 561h4v6h-4zM291 574h4v6h-4zM342 477h4v6h-4zM332 529h4v6h-4zM332 555h4v6h-4zM352 581h4v6h-4zM435 470h4v6h-4zM445 483h4v6h-4zM455 496h4v6h-4zM425 522h4v6h-4zM489 455h4v6h-4zM489 481h4v6h-4zM489 507h4v6h-4zM509 520h4v6h-4zM489 546h4v6h-4zM509 546h4v6h-4zM529 538h4v6h-4zM549 551h4v6h-4zM539 564h4v6h-4zM568 578h4v6h-4zM620 449h4v6h-4zM630 488h4v6h-4zM630 579h4v6h-4zM661 477h4v6h-4zM651 581h4v6h-4zM745 518h4v6h-4zM745 570h4v6h-4zM761 563h4v6h-4zM801 563h4v6h-4zM811 563h4v6h-4zM860 494h4v6h-4zM830 520h4v6h-4zM840 533h4v6h-4zM878 559h4v6h-4zM918 572h4v6h-4zM898 585h4v6h-4zM950 525h4v6h-4zM950 564h4v6h-4zM960 564h4v6h-4zM960 577h4v6h-4zM1001 466h4v6h-4zM1011 479h4v6h-4zM991 492h4v6h-4zM1031 544h4v6h-4zM1021 557h4v6h-4zM1031 557h4v6h-4zM1001 583h4v6h-4zM1021 583h4v6h-4zM1097 490h4v6h-4zM1057 529h4v6h-4zM1067 529h4v6h-4zM1067 542h4v6h-4zM1077 542h4v6h-4zM1057 568h4v6h-4zM1131 503h4v6h-4zM1141 503h4v6h-4zM1141 529h4v6h-4zM1141 542h4v6h-4zM1131 568h4v6h-4zM1121 581h4v6h-4zM1184 458h4v6h-4zM1174 523h4v6h-4zM1194 575h4v6h-4zM1174 588h4v6h-4zM1255 367h4v6h-4zM1265 367h4v6h-4zM1265 380h4v6h-4zM1275 380h4v6h-4zM1225 445h4v6h-4zM1275 497h4v6h-4zM1265 536h4v6h-4zM1275 536h4v6h-4zM1275 549h4v6h-4zM1255 575h4v6h-4zM1292 406h4v6h-4zM1302 419h4v6h-4zM1332 432h4v6h-4zM1322 445h4v6h-4zM1312 497h4v6h-4zM1322 523h4v6h-4zM1322 549h4v6h-4zM1322 575h4v6h-4zM1396 426h4v6h-4zM1376 504h4v6h-4zM1406 530h4v6h-4zM1366 543h4v6h-4zM1396 569h4v6h-4zM1427 449h4v6h-4zM1437 462h4v6h-4zM1437 501h4v6h-4zM1502 548h4v6h-4zM1522 548h4v6h-4zM1552 346h4v6h-4zM1582 450h4v6h-4zM1582 463h4v6h-4zM1572 476h4v6h-4zM1552 489h4v6h-4zM1562 489h4v6h-4zM1572 515h4v6h-4zM1582 515h4v6h-4zM1552 580h4v6h-4zM1651 442h4v6h-4zM1631 455h4v6h-4zM1641 455h4v6h-4zM1621 520h4v6h-4zM1631 533h4v6h-4zM1641 559h4v6h-4zM1601 585h4v6h-4z"/></svg>
   </div>
   <div class="clouds" aria-hidden="true">
     <svg preserveAspectRatio="none">
@@ -369,6 +399,13 @@
     </svg>
   </div>
   <div class="fade"></div>
+  <div class="lens" id="lens" aria-hidden="true">
+    <div class="lens-glass"><div class="lens-view" id="lens-view">
+      <div class="city wire"><svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice"><use href="#c-far"/><use href="#c-mid"/><use href="#c-near"/></svg></div>
+      <pre class="lens-log" id="lens-log"></pre>
+    </div></div>
+    <svg class="lens-ring" viewBox="0 0 340 340"><circle cx="170" cy="170" r="169" opacity=".55"/><path d="M170 0v16M170 324v16M0 170h16M324 170h16M163 170h14M170 163v14" stroke-width="1.6"/></svg>
+  </div>
   <div class="hero-text">
     <h1><span><span>Read</span></span> <span><span>the</span></span> <span><span>night</span></span> <span><span>log</span></span></h1>
     <div class="watch">
@@ -946,6 +983,7 @@
 
   /* 24-hour dial: angle is the UTC time of day, ring is the severity, outermost is High. */
   const RADIUS = { High: 82, Medium: 64, Low: 46, 'Needs Review': 28 };
+  const dialDots = new WeakMap();
   function svgEl(tag, attrs, text) {
     const node = document.createElementNS(SVG_NS, tag);
     Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
@@ -964,7 +1002,17 @@
         nodes.push(svgEl('line', { class: 'tick', x1, y1, x2, y2 }));
       }
     }
+    // Radar hand with a short trail; halos are timed to flash as it passes.
+    const sweep = svgEl('g', { class: 'sweep' });
+    for (let i = 1; i <= 14; i++) {
+      const [ax, ay] = point(-(i - 1) * 3, 90);
+      const [bx, by] = point(-i * 3, 90);
+      sweep.append(svgEl('path', { d: `M0 0L${ax} ${ay}L${bx} ${by}z`, fill: 'currentColor', opacity: (.2 * (1 - i / 15)).toFixed(3) }));
+    }
+    sweep.append(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: -90 }));
+    nodes.push(sweep, svgEl('line', { class: 'hand', x1: 0, y1: 0, x2: 0, y2: -92 }));
     const placed = {};
+    const dots = [];
     const timed = events.filter((e) => e.time !== null);
     timed.slice(0, 1500).forEach((e) => {
       const t = new Date(e.time);
@@ -973,12 +1021,63 @@
       const step = placed[slot] = (placed[slot] ?? -1) + 1;
       const [cx, cy] = point(degrees, RADIUS[e.severity] - Math.min(step, 3) * 5);
       const dot = svgEl('circle', { class: `ev-dot ${tone(e.severity)}${only && only !== e.severity ? ' off' : ''}`, cx, cy, r: 3.6 });
-      dot.append(svgEl('title', {}, `${e.timestamp} ${e.user || 'Missing user'}: ${e.severity}`));
+      const muted = only && only !== e.severity;
+      dot.style.animationDelay = `${Math.round(degrees * 2.4)}ms`;
+      if (timed.length <= 200 && !muted) {
+        const halo = svgEl('circle', { class: `halo ${tone(e.severity)}`, cx, cy, r: 4.4 });
+        halo.style.animationDelay = `${(degrees / 30).toFixed(2)}s`;
+        nodes.push(halo);
+      }
       nodes.push(dot);
+      if (!muted) dots.push({ e, dot, cx, cy });
     });
     svg.replaceChildren(...nodes);
+    dialDots.set(svg, dots);
     svg.setAttribute('aria-label', `${plural(timed.length, 'event')} by hour of day in UTC, one ring per severity`);
     return events.length - timed.length;
+  }
+
+  // Pointing at a dial turns its hand and reads out the nearest event in the text beside it.
+  function probeDial(svg, note, onPick) {
+    let hit = null;
+    let resting = '';
+    const leave = () => {
+      if (!svg.classList.contains('probing')) return;
+      svg.classList.remove('probing');
+      if (hit) hit.dot.classList.remove('hit');
+      hit = null;
+      note.textContent = resting;
+    };
+    const move = (event) => {
+      const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      if (Math.hypot(at.x, at.y) > 100) return leave();
+      if (!svg.classList.contains('probing')) {
+        resting = note.textContent;
+        svg.classList.add('probing');
+      }
+      const degrees = (Math.atan2(at.x, -at.y) * 180 / Math.PI + 360) % 360;
+      svg.querySelector('.hand').style.transform = `rotate(${degrees}deg)`;
+      let next = null;
+      let best = 14;
+      dialDots.get(svg).forEach((d) => {
+        const distance = Math.hypot(d.cx - at.x, d.cy - at.y);
+        if (distance < best) { best = distance; next = d; }
+      });
+      if (hit && hit !== next) hit.dot.classList.remove('hit');
+      hit = next;
+      if (hit) {
+        hit.dot.classList.add('hit');
+        const e = hit.e;
+        note.textContent = `${e.timestamp}, ${e.user || 'missing user'}${e.location ? ` from ${e.location}` : ''}. ${e.severity}: ${PLAYBOOK[e.rule].title.toLowerCase()} (${e.rule}).`;
+      } else {
+        const minutes = Math.floor(degrees * 4);
+        note.textContent = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')} UTC. Move onto a dot to read the event.`;
+      }
+    };
+    svg.addEventListener('pointermove', move);
+    svg.addEventListener('pointerdown', move);
+    svg.addEventListener('pointerleave', leave);
+    svg.addEventListener('click', () => { if (hit && onPick) onPick(hit.e); });
   }
 
   function renderSummary() {
@@ -1185,6 +1284,8 @@
     lineCount = text.split(/\r\n|\r|\n/).filter((line) => line.trim()).length;
     renderSummary();
     renderRows();
+    $('results').classList.add('fresh');
+    setTimeout(() => $('results').classList.remove('fresh'), 1600);
     $('results').hidden = false;
     $('toggle-input').hidden = false;
     $('results').focus({ preventScroll: true });
@@ -1230,6 +1331,14 @@
     $('logs').value = SAMPLE;
     $('file-status').textContent = 'Loaded the sample log';
     run();
+  });
+  probeDial($('hero-dial'), $('watch-note'));
+  probeDial($('dial'), $('dial-note'), (e) => { // open the event in the table
+    $('search').value = query = '';
+    expanded.add(e.lineNo);
+    focusLine = e.lineNo;
+    renderRows();
+    document.activeElement.scrollIntoView({ block: 'center' });
   });
   $('home').addEventListener('click', () => window.scrollTo({ top: 0 }));
   $('file').addEventListener('change', () => loadFile($('file').files[0]));
@@ -1298,6 +1407,45 @@
   });
 
   // Scrolling lifts the clouds over the city and turns the navigation solid.
+  // Scanner lens and parallax. The loop eases toward the pointer and stops once it arrives.
+  {
+    const hero = $('hero');
+    const lens = $('lens');
+    const view = $('lens-view');
+    const target = { x: 0, y: 0 };
+    const now = { x: 0, y: 0 };
+    let frame = 0;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    $('lens-log').textContent = Array.from({ length: 3 }, () => SAMPLE.split('\n').slice(1).map((l) => l.padEnd(104) + l.padEnd(104) + l).join('\n')).join('\n');
+    const step = () => {
+      const ease = calm.matches ? 1 : .2;
+      now.x += (target.x - now.x) * ease;
+      now.y += (target.y - now.y) * ease;
+      lens.style.transform = `translate3d(${now.x}px, ${now.y}px, 0)`;
+      view.style.transform = `translate3d(${170 - now.x}px, ${170 - now.y}px, 0)`;
+      if (!calm.matches) {
+        hero.style.setProperty('--px', (now.x / hero.clientWidth * 2 - 1).toFixed(4));
+        hero.style.setProperty('--py', (now.y / hero.clientHeight * 2 - 1).toFixed(4));
+      }
+      frame = Math.abs(target.x - now.x) + Math.abs(target.y - now.y) > .3 ? requestAnimationFrame(step) : 0;
+    };
+    hero.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      const box = hero.getBoundingClientRect();
+      target.x = event.clientX - box.left;
+      target.y = event.clientY - box.top;
+      const quiet = Boolean(event.target.closest('.start, .watch-text, .dial')); // step aside for controls
+      if (!lens.classList.contains('on') && !quiet) {
+        view.style.width = `${hero.clientWidth}px`;
+        view.style.height = `${hero.clientHeight}px`;
+        if (!frame) Object.assign(now, target);
+      }
+      lens.classList.toggle('on', !quiet);
+      if (!frame) frame = requestAnimationFrame(step);
+    });
+    hero.addEventListener('pointerleave', () => lens.classList.remove('on'));
+  }
+
   let queued = false;
   function onScroll() {
     queued = false;
